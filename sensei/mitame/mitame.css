@@ -1,0 +1,22 @@
+/* 見た目の部品：紙・医療用テープ・ふせん・ステンレスの皿。style.css の後に読む。id と形は変えない */
+#daiB{position:absolute;left:0;right:0;margin:auto;top:calc(4px + var(--st));width:min(82vw,41vh,470px);transition:transform .7s cubic-bezier(.3,1.25,.5,1);transform-origin:50% 0;pointer-events:auto;z-index:1}
+#title.yomi{background:#20606a}#title::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(30,94,104,.97) 0,rgba(30,94,104,.93) 25%,rgba(30,94,104,.55) 36%,rgba(30,94,104,0) 46%);pointer-events:none}#title.yomi::before{display:none}#title.yomi #daiB{transform:translateY(9vh) scale(1.13)}#title .in{position:relative;z-index:2}
+#load{top:auto;bottom:calc(30px + var(--sb));font-family:YM,sans-serif;font-weight:400;font-size:16px}#title.yomi .in{visibility:hidden}#load i{height:6px}
+.tape{background:#e8debf url(tepu.webp) 50% 50%/300px}.tape::before{background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,0) 22%,rgba(110,90,40,0) 74%,rgba(110,90,40,.22))}
+#tag{background:#f1ead2 url(tepu.webp) 30% 20%/300px}
+.paper,#vote{background-color:#f4eedd;background-image:linear-gradient(transparent 27px,rgba(70,120,110,.15) 27px 28px),url(kami.webp);background-size:100% 28px,320px}#vote{background-image:url(kami.webp);background-size:320px}
+#tip{background:#f4eedd url(kami.webp) 0 0/320px;color:var(--ink);box-shadow:0 -2px 5px rgba(10,40,40,.30);font-size:13.5px}#tip b{color:var(--red)}
+#hud.wr #tip{box-shadow:0 -3px 9px rgba(10,40,40,.35)}
+#opt{background:linear-gradient(180deg,rgba(236,241,240,.70),rgba(190,201,200,.62)),#aab4b4 url(sara.webp) 50% 60%/760px;box-shadow:0 -2px 6px rgba(10,40,40,.35)}
+#opt .sw{box-shadow:0 0 0 2.5px #eef1f0,0 3px 5px rgba(0,0,0,.45),inset 0 4px 6px rgba(255,255,255,.35),inset 0 -5px 8px rgba(0,0,0,.35)}#opt .sw.on{box-shadow:0 0 0 2.5px #fff,0 0 0 6px var(--red),inset 0 4px 6px rgba(255,255,255,.35)}#opt button:not(.sw),#opt label{background:#f4eedd url(kami.webp) 0 0/320px;box-shadow:0 2px 4px rgba(0,0,0,.35)}#opt button.on:not(.sw){background:var(--red);color:#fff;box-shadow:0 2px 4px rgba(0,0,0,.35)}
+#tray{background:linear-gradient(180deg,rgba(236,241,240,.74),rgba(205,214,213,.66) 40%,rgba(172,184,183,.62)),#aab4b4 url(sara.webp) 50% 40%/760px}
+#tls button.on::before{background:#f4eedd url(kami.webp) 0 0/320px;box-shadow:0 2px 5px rgba(0,0,0,.4);border-radius:0;transform:rotate(-1.2deg)}#tls span{color:#111b1b;text-shadow:0 0 3px #e6ecea,0 0 2px #e6ecea,0 0 5px #e6ecea}#tls button.on span{text-shadow:none}
+#side{right:0;gap:10px}#side button{width:54px;height:42px;border-radius:0;background:linear-gradient(90deg,#f3cf3f,#ffe067 30%);transform:rotate(-2.5deg) translateX(3px);box-shadow:-2px 4px 6px rgba(0,30,30,.38);font-size:17px}#side button+button{background:linear-gradient(90deg,#ee93a7,#ffb3c2 30%);transform:rotate(1.8deg) translateX(3px)}#side button.on{background:var(--red)}
+#snd{background:#eee4c8 url(tepu.webp) 60% 60%/200px;box-shadow:0 2px 4px rgba(0,30,30,.4)}
+#form .lnk{background:#eee4c8 url(tepu.webp) 10% 80%/300px;color:var(--ink);clip-path:var(--torn);border-radius:0;padding:9px 17px 10px;transform:rotate(1deg);font-family:YM,sans-serif;font-weight:400;font-size:16px}
+#hS button{background:#fff;padding:4px;border-radius:0;box-shadow:0 2px 5px rgba(0,30,30,.4)}#hS u{inset:0 -2px -2px}#hS button:nth-child(odd){transform:rotate(-1deg)}#hS button:nth-child(even){transform:rotate(1.2deg)}#hS .on{box-shadow:0 0 0 4px var(--red)}#hC .sw{box-shadow:0 0 0 2.5px #fff,0 3px 5px rgba(0,0,0,.4),inset 0 4px 6px rgba(255,255,255,.35),inset 0 -5px 8px rgba(0,0,0,.3)}#hC .on{box-shadow:0 0 0 2.5px #fff,0 0 0 6px var(--red),inset 0 4px 6px rgba(255,255,255,.35)}
+#result,#zukan,#cred{background:#efe1dc}#result img{transform:none;box-shadow:0 2px 0 #fff,0 8px 24px rgba(90,50,40,.28)}.nt{color:#8d746d}
+.rec{background:#fff;box-shadow:0 2px 8px rgba(90,50,40,.14)}.rec div{border-color:#dcc6bf}.z{background:#fff;box-shadow:0 2px 6px rgba(90,50,40,.20)}.z small{color:#94796f}.z.no{background:#f8f0ed}.z.no i{font-size:0;background:#cfd6d6 url(houtai.webp) center/cover}
+@media (min-width:760px){#daiB{left:44px;right:auto;margin:0;top:24px;width:min(40vw,62vh,560px)}#title.yomi #daiB{transform:none}}
+@media (min-aspect-ratio:3/2) and (max-height:520px){#daiB{left:max(40px,calc(env(safe-area-inset-left) + 28px));top:4px;width:min(32vw,46vh)}}
+#fit .cap{text-shadow:0 0 3px #0c3a3a,0 0 7px #0c3a3a,0 1px 14px #0c3a3a,0 0 2px #0c3a3a}#title .lnk{text-shadow:0 0 4px #123,0 0 9px #123}

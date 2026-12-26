@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>先生、鼻が折れました</title>
+<meta name="description" content="スマホのブラウザでそのまま遊べる、手術のゲーム。何をしてもいいです。やりすぎると、鼻が折れます。">
+<meta name="theme-color" content="#24544d">
+<link rel="icon" href="icon2.png"><link rel="apple-touch-icon" href="icon2.png">
+<link rel="artifact-thumbnail" href="og2.jpg">
+<meta property="og:title" content="先生、鼻が折れました"><meta property="og:description" content="何をしてもいいです。やりすぎると、鼻が折れます。スマホのブラウザで、そのまま遊べます。"><meta property="og:image" content="https://hachi-chan.github.io/sensei/og2.jpg"><meta property="og:url" content="https://hachi-chan.github.io/sensei/"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="mitame/mitame.css"><link rel="stylesheet" href="junban.css"></head><body>
+<canvas id="cv"></canvas><canvas id="ov"></canvas>
+<div id="flash"></div>
+<div id="hud" hidden>
+  <div id="tag"><b id="tNm"></b><ul id="wl"></ul></div>
+  <div id="mon"><canvas id="ecg" width="176" height="56"></canvas><em id="yen">¥0</em></div>
+  <div id="mm" hidden></div><div id="say" hidden><p></p><svg viewBox="0 0 30 24"><path d="M2 1 L22 1 L26 21 Z"/></svg><i></i></div>
+  <div class="btm">
+    <div id="nx" hidden><button id="nxG"><i id="nxA"></i><b id="nxB"></b><em id="nxN"></em><span id="nxC"></span></button><button id="nxS">とばす</button></div>
+    <div id="opt" hidden></div>
+    <div id="tip"><b></b><span></span></div>
+    <div id="rot"><i></i></div>
+    <div id="tray"><div id="tls"></div><button id="fin"><b>ほうたい</b><span>おわる</span></button></div>
+  </div>
+  <div id="side"><button id="bV">投票</button><button id="bL">配信</button><button id="vF">正面</button></div>
+  <p id="keys"><span><u class="l"></u>道具を動かす</span><span><u class="r"></u>見回す</span><span><u class="w"></u>回す：大きさ</span><span><u class="w"></u>押して動かす：ずらす</span></p>
+</div>
+<section id="title"><div class="in"><button class="tape t1" id="b0">つぎの方、どうぞ</button><div class="tr"><button class="tape t2" id="bD">きょうの患者さん</button><button class="tape t3" id="bZ">顔の図鑑 <i id="zN"></i></button></div><button class="lnk" id="bC">作り方と権利</button></div><div id="load"><i></i><span>患者さんを呼んでいます</span></div></section>
+<section id="form" hidden><div class="paper"><div class="hd"><b>手術同意書</b><span>おなじ顔クリニック</span></div>
+  <dl><dt>なまえ</dt><dd><input id="iNm" maxlength="10" autocomplete="off" enterkeyhint="done"><i>さん</i><small id="fAg"></small></dd><dt>なやみ</dt><dd id="fPt"></dd><dt>体質</dt><dd id="fTr"></dd><dt>おねがい</dt><dd id="fWs" class="hand"></dd></dl>
+  <ol id="fRk"></ol>
+  <p class="yes">上の事が起きても、おこりません。</p><div class="sg"><canvas id="sig" width="300" height="96"></canvas><button id="hk"><span>執刀</span></button></div></div>
+  <button class="lnk" id="bOther">ほかの人にする</button></section>
+<section id="fit" hidden><div class="in"><p class="cap">髪を、えらぶ</p><div class="rowx" id="hS"></div><div class="rowx" id="hC"></div><button class="tape t1" id="bF">ほうたいを取る</button></div></section>
+<section id="panel" hidden><div class="pn"><p class="p0" id="pZ"></p><p class="p1" id="pA"></p><p class="p3" id="pC"></p></div><button class="tape t1" id="b2">写真を見る</button></section>
+<section id="result" hidden><div class="in"><img id="rImg" alt="術後の記録"><p class="nt" id="rNt">写真を長押しすると、保存できます</p><button class="tape t1" id="bN">つぎの方、どうぞ</button><div class="tr"><a class="tape t2" id="bX" target="_blank" rel="noopener">X に出す</a><button class="tape t2" id="bS" hidden>画像を送る</button><button class="tape t3" id="bR">同じ人を、もう一度</button></div><button class="lnk" id="bH">さいしょの画面</button></div></section>
+<section id="zukan" hidden><div class="in"><div class="zh"><h2>顔の図鑑</h2><b id="zC"></b></div><div id="zS"></div><div class="rec" id="zR"></div><div class="grid" id="zG"></div><div id="zE"></div><div id="zV"></div><button class="tape t1" id="bZx">もどる</button></div></section>
+<section id="cred" hidden><div class="in"><h2>作り方と権利</h2><div class="tx" id="cTx"></div><button class="tape t1" id="bCx">もどる</button></div></section>
+<div id="vote" hidden><p id="vQ"></p><div><button id="v1"><i>1</i><b></b></button><button id="v2"><i>2</i><b></b></button></div><em id="vT"></em></div>
+<button id="snd" aria-label="音"></button>
+<div id="err" hidden></div>
+<script src="face.js"></script><script src="engine.js"></script><script src="scene.js"></script><script src="mitame/mitame.js"></script><script src="tools.js"></script><script src="data.js"></script><script src="credit.js"></script><script src="snd.js"></script><script src="patient.js"></script><script src="gen.js"></script><script src="zukan.js"></script><script src="ui.js"></script><script src="ops.js"></script><script src="flow.js"></script><script src="junban.js"></script><script src="mitame/karute.js"></script><script src="game.js"></script><script src="mitame/dai.js"></script><script src="mitame/gamen.js"></script>
+</body></html>

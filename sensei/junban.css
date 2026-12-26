@@ -1,0 +1,21 @@
+/* 手術の順番（番号の丸）と、マウスの案内 */
+#nx{pointer-events:auto;width:100%;display:flex;align-items:stretch;background:#f4eedd url(mitame/kami.webp) 0 0/320px;box-shadow:0 -2px 6px rgba(10,40,40,.35);font-family:YM,sans-serif;font-weight:400;color:var(--ink)}
+#nxG{flex:1;min-width:0;display:flex;align-items:center;gap:9px;padding:7px 4px 8px 10px;text-align:left}
+#nxA{flex:none;width:33px;height:33px;border-radius:50%;background:var(--red);color:#fff;font-style:normal;font-size:20px;line-height:33px;text-align:center}
+#nxB{font-weight:400;font-size:20px;line-height:1.15;min-width:0}
+#nxN{font-style:normal;font-size:16px;color:#5b6b66;white-space:nowrap}
+#nxC{margin-left:auto;flex:none;font-size:15px;color:#fff;background:var(--red);padding:5px 11px 7px;border-radius:14px 4px 13px 5px;white-space:nowrap}#nxC:empty{display:none}
+#nxG.go #nxA,#nxG.go #nxC{animation:nx 1.1s ease-in-out infinite}@keyframes nx{50%{transform:scale(1.08)}}#nxG.end #nxA{background:var(--pen)}#nxG.end #nxC{background:var(--pen)}
+#nxG:active{filter:brightness(.94)}#nxS{flex:none;padding:0 12px 1px;font-size:14px;color:#5b6b66;text-decoration:underline;text-underline-offset:4px}
+#tls s{position:absolute;left:2px;top:1px;width:19px;height:19px;border-radius:50%;background:#fff;border:2px solid var(--pen);color:var(--pen);font-family:YM,sans-serif;font-weight:400;font-size:12px;line-height:15px;text-align:center;text-decoration:none;z-index:2}
+#tls s.no{display:none}#tls s.cu{background:var(--red);border-color:#fff;color:#fff;transform:scale(1.3);box-shadow:0 1px 3px rgba(0,0,0,.4)}#tls s.dn{background:none;border-color:var(--red);color:var(--red);font-size:10.5px;transform:rotate(-12deg)}#tls s.sk{opacity:.35}
+#side #vF{background:linear-gradient(90deg,#8fcdbb,#bfeadd 30%);transform:rotate(-1.4deg) translateX(3px)}
+#hud.wr #nx,#hud.wr #keys{display:none}#hud.dk #nx,#hud.dk #keys{filter:brightness(.30)}
+#keys{display:none;position:absolute;right:12px;bottom:12px;gap:16px;background:rgba(244,238,221,.93);padding:7px 14px 8px;font-size:13px;color:var(--ink);border-radius:3px;box-shadow:0 2px 5px rgba(10,40,40,.35)}#keys span{display:flex;align-items:center;gap:6px;white-space:nowrap}
+#keys u{position:relative;width:16px;height:23px;border:1.8px solid var(--ink);border-radius:8px;background:#fff;overflow:hidden}#keys u::before{content:"";position:absolute;background:var(--red)}#keys u.l::before{left:0;top:0;width:50%;height:46%}#keys u.r::before{right:0;top:0;width:50%;height:46%}#keys u.w::before{left:calc(50% - 2px);top:3px;width:4px;height:8px;border-radius:2px}
+@media (hover:hover) and (pointer:fine) and (min-width:1000px){#keys{display:flex}}
+@media (hover:hover) and (pointer:fine) and (max-width:1330px){#keys{flex-direction:column;gap:5px}}
+@media (min-width:760px){#tls{grid-auto-flow:row;grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-rows:66px;grid-template-rows:none;-webkit-mask:none;mask:none;overflow:visible}#nxB{font-size:22px}}
+@media (min-aspect-ratio:3/2) and (max-height:520px){#tls{grid-auto-flow:column;grid-template-columns:none;grid-template-rows:repeat(2,52px);grid-auto-columns:54px;overflow-x:auto}#nxG{padding:3px 4px 4px 8px}#nxB{font-size:16px}#nxA{width:26px;height:26px;line-height:26px;font-size:16px}#nxC{font-size:13px;padding:3px 9px 4px}#side button{height:34px}}
+@media (max-width:420px){#nxB{font-size:18px}#nxB.lg{font-size:15px;letter-spacing:-.02em}#nxC{font-size:14px;padding:4px 9px 6px}#nxG{gap:7px;padding-left:8px}#nxS{padding:0 9px}}
+@media (prefers-reduced-motion:reduce){#nxG.go #nxA,#nxG.go #nxC{animation:none}}
