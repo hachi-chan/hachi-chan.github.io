@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>駅の上りエスカレーター</title>
+<meta name="description" content="人数と、歩く人の割合を、つまみで変えてくらべられます。乗る速さは、駅で数えた調査の数字。AIに頼み文を1通だけ渡して、返ってきたページです。">
+<meta name="theme-color" content="#edf1f3">
+<meta property="og:type" content="website">
+<meta property="og:title" content="駅のエスカレーター、片側あけと2列で立つのと、どちらが早い？">
+<meta property="og:description" content="人数と、歩く人の割合を、つまみで変えてくらべられます。乗る速さは、駅で数えた調査の数字。AIに頼み文を1通だけ渡して、返ってきたページです。">
+<meta property="og:image" content="https://hachi-chan.github.io/mihon/escalator/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://hachi-chan.github.io/mihon/escalator/">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#edf1f3;color:#142e40;font:15px/1.5 system-ui,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif}
+main{max-width:780px;margin:auto;padding:15px 10px calc(20px + env(safe-area-inset-bottom))}
+h1{font-size:clamp(17px,4.7vw,23px);margin:0 0 12px;letter-spacing:.03em}
+.compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+article{overflow:hidden;background:white;border-radius:16px;border:1px solid #d0dce2;box-shadow:0 3px 10px #102d4608}
+h2{font-size:clamp(13px,3.8vw,18px);letter-spacing:.01em;color:white;text-align:center;padding:9px 0;margin:0;background:#944528}
+article+article h2{background:#165d65}
+dl{display:grid;grid-template-columns:1fr 1fr;margin:0;padding:10px 0 9px;text-align:center;row-gap:6px}
+dl div:first-child{border-right:1px solid #dbe3e7}
+dt{font-size:clamp(11px,3vw,14px);color:#486174;font-weight:600}
+dd{margin:0;font-size:12px;font-weight:600}
+b,output{font-variant-numeric:tabular-nums;font-weight:800}
+dd b{font-size:clamp(21px,6.1vw,33px);line-height:1.25;margin-right:2px}
+.time{grid-column:span 2;display:flex;align-items:center;justify-content:center;gap:9px}
+.time b{font-size:clamp(25px,7.4vw,39px)}
+canvas{display:block;width:100%;height:clamp(274px,44svh,512px);background:#d6e1e8}
+.controls{background:#fff;border:1px solid #d0dce2;margin:11px 0 15px;border-radius:16px;padding:11px 16px}
+label{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:650}
+output{font-size:19px;color:#145e65}
+input{display:block;margin:0;width:100%;height:34px;accent-color:#146870}
+#share{accent-color:#a24b2c}
+h3{font-size:14px;margin:0 0 5px}
+ul{font-size:13px;padding-left:1.35em;margin:0;color:#41576a}
+li{margin:4px 0}
+@media(min-width:600px){main{padding:22px}.compare{gap:15px}canvas{height:510px}.controls{display:grid;grid-template-columns:1fr 1fr;gap:24px}}
+</style>
+</head>
+<body>
+<main>
+<h1>駅の上りエスカレーター</h1>
+<div class="compare">
+<article>
+<h2>片側を歩く人に空ける</h2>
+<dl>
+<div><dt>のぼった</dt><dd><b id="done0">0</b>人</dd></div>
+<div><dt>下で待つ</dt><dd><b id="wait0">100</b>人</dd></div>
+<div class="time"><dt>経過</dt><dd><b id="sec0">0</b>秒</dd></div>
+</dl>
+<canvas id="scene0" aria-label="左列は立ち、右列は歩く人が使う上りエスカレーター"></canvas>
+</article>
+<article>
+<h2>2列とも立ち止まる</h2>
+<dl>
+<div><dt>のぼった</dt><dd><b id="done1">0</b>人</dd></div>
+<div><dt>下で待つ</dt><dd><b id="wait1">100</b>人</dd></div>
+<div class="time"><dt>経過</dt><dd><b id="sec1">0</b>秒</dd></div>
+</dl>
+<canvas id="scene1" aria-label="両方の列で立ち止まる上りエスカレーター"></canvas>
+</article>
+</div>
+<div class="controls">
+<div>
+<label for="number">並ぶ人数（各台）<output id="num"></output></label>
+<input id="number" type="range" min="10" max="200" step="10" value="100">
+</div>
+<div>
+<label for="share">歩く人の割合（左の台）<output id="pct"></output></label>
+<input id="share" type="range" min="0" max="100" step="5" value="30">
+</div>
+</div>
+<h3>この比較で仮に決めた数字</h3>
+<ul>
+<li>各台とも0秒に全員が並び、各列の先頭はすぐ乗ります。途中の合流、追い越し、列の変更はありません。</li>
+<li>20段、1段の奥行き40cm、高さ20cm。段は毎秒1段進みます。立つ人の所要時間は20秒です。</li>
+<li>左の台の右列だけ、オレンジの服の人が毎秒さらに1段歩き、10秒でのぼります。歩く人数は人数×割合を四捨五入。右の台は全員を2列に均等に分けます。</li>
+<li>立つ列は1分に38.2人、歩く列は1分に48.1人ずつ乗り、空いた列はそのまま（関西の駅で数えた調査の数字）。下の待ち列は80cm間隔で、手前は画面外に続きます。</li>
+<li>表示は実時間の5倍速。つまみを動かすと両方とも0秒から始まります。経過秒は各台で最後の人が上端に着くまでです。</li>
+</ul>
+</main>
+<script>
+'use strict';
+const get=id=>document.getElementById(id);
+const views=[0,1].map(i=>get('scene'+i));
+const colors=['#346388','#197777','#384563','#426b70','#61758c','#385671'];
+const warm=['#ba501f','#cf6b2d','#a5381b','#de8136'];
+const steps=20,rate=5;
+function schedule(total,percent,both){
+  const walkers=both?0:Math.round(total*percent/100);
+  const leftCount=both?Math.ceil(total/2):total-walkers;
+  const people=Array.from({length:total},(_,i)=>{
+    const right=i>=leftCount;
+    const walk=right&&!both;
+    const j=right?i-leftCount:i;
+    const start=(walk?60/48.1:60/38.2)*j;
+    const speed=walk?2:1;
+    return {i,x:right?.41:-.41,walk,start,speed,end:start+steps/speed};
+  });
+  return {people,finish:Math.max(...people.map(p=>p.end))};
+}
+function counts(model,t){
+  let done=0,wait=0;
+  for(const p of model.people){
+    if(t>=p.end)done++;
+    else if(t<p.start)wait++;
+  }
+  return [done,wait,Math.floor(Math.min(t,model.finish))];
+}
+function resize(){
+  for(const canvas of views){
+    const ratio=Math.min(window.devicePixelRatio||1,2);
+    canvas.width=Math.round(canvas.clientWidth*ratio);
+    canvas.height=Math.round(canvas.clientHeight*ratio);
+  }
+}
+function render(canvas,model,t){
+  const g=canvas.getContext('2d'),W=canvas.width,H=canvas.height;
+  const scale=Math.min(H/12.4,W/4.9);
+  const yaw=.165,pitch=.56,c=Math.cos(yaw),s=Math.sin(yaw),a=Math.cos(pitch),b=Math.sin(pitch);
+  function project([x,y,z]){
+    y-=2;z-=4;
+    const across=c*x+s*z,away=c*z-s*x,depth=a*away-b*y;
+    const k=scale*32/(32+depth);
+    return [W*.5+k*across,H*.52-k*(a*y+b*away),k];
+  }
+  function poly(color,...points){
+    g.beginPath();
+    points.forEach((p,i)=>{
+      const [x,y]=project(p);
+      if(i)g.lineTo(x,y);else g.moveTo(x,y);
+    });
+    g.closePath();g.fillStyle=color;g.fill();
+  }
+  function strip(color,width,p,q){
+    const [x,y,k]=project(p),[u,v,h]=project(q);
+    g.beginPath();g.moveTo(x,y);g.lineTo(u,v);
+    g.strokeStyle=color;g.lineWidth=Math.max(.65,width*(k+h)/2);g.stroke();
+  }
+  function spot(color,p,rx,ry){
+    const [x,y,k]=project(p);
+    g.beginPath();g.ellipse(x,y,k*rx,k*ry,0,0,Math.PI*2);
+    g.fillStyle=color;g.fill();
+  }
+  function slab(col,y,z0,z1,x0=-.88,x1=.88){
+    poly(col,[x0,y,z0],[x1,y,z0],[x1,y,z1],[x0,y,z1]);
+  }
+  function wall(col,z,y0,y1,x0,x1){
+    poly(col,[x0,y0,z],[x1,y0,z],[x1,y1,z],[x0,y1,z]);
+  }
+  function floor(y,from,to){
+    for(let j=from;j<to;j++){
+      for(let i=-6;i<6;i++)slab((i+j)%2?'#dce4e6':'#e0e7e9',y,j,j+1,i,i+1);
+      strip('#bfcdd3',.014,[-6,y,j],[6,y,j]);
+    }
+    for(let x=-5;x<=5;x++)strip('#bfccd1',.014,[x,y,from],[x,y,to]);
+  }
+  g.lineCap='round';g.lineJoin='round';
+  g.fillStyle='#b2c2cb';g.fillRect(0,0,W,H);
+  wall('#788e9c',12,4,11,-8,8);
+  for(let i=-5;i<5;i++){
+    wall(i%2?'#bfdae2':'#cde4e8',11.94,4.22,9,i*1.6+.05,i*1.6+1.56);
+    wall('#f2f5dc',11.9,5.96,6.05,i*1.6,i*1.6+1.6);
+  }
+  floor(4,8,12);
+  wall('#99abb8',8,0,4,-8,8);
+  wall('#748b99',8,3.8,4,-8,8);
+  for(let x=-5;x<=5;x+=1.25)strip('#adbec7',.035,[x,0,8],[x,3.8,8]);
+  floor(0,-8,8);
+  slab('#b4c3c9',.002,0,8,-1.28,1.7);
+  for(const x of [-1.05,1.05]){
+    poly('#758d9a',[x,-.7,0],[x,0,0],[x,4,8],[x,3.3,8]);
+    strip('#4d6877',.13,[x,0,0],[x,4,8]);
+  }
+  slab('#9babb1',4,8,8.7,-1.04,1.04);
+  slab('#9babb1',0,-.7,0,-1.04,1.04);
+  for(const z of [-.96,8.78]){
+    const y=z<0?0:4;
+    slab('#e5af38',y,z,z+.2,-1.1,1.1);
+    for(let i=-10;i<=10;i++)spot('#ffe684',[i*.1,y+.01,z+.1],.025,.016);
+  }
+  function rail(x){
+    const knots=[[-.5,0],[0,0],[8,4],[8.5,4]];
+    for(let j=1;j<knots.length;j++){
+      const [z,y]=knots[j-1],[w,h]=knots[j];
+      poly('#83c2d376',[x,y,z],[x,h,w],[x,h+.92,w],[x,y+.92,z]);
+      strip('#456272',.12,[x,y,z],[x,h,w]);
+      strip('#d9edf0',.13,[x,y+.87,z],[x,h+.87,w]);
+      strip('#182d3b',.105,[x,y+.96,z],[x,h+.96,w]);
+      strip('#62818c',.023,[x,y+.991,z],[x,h+.991,w]);
+    }
+    for(let j=0;j<=8;j+=2)strip('#6f929f',.038,[x,j/2,j],[x,j/2+.87,j]);
+    for(const [z,y] of [knots[0],knots[3]]){
+      strip('#344c5b',.13,[x,y,z],[x,y+.93,z]);
+      spot('#162e40',[x,y+.31,z],.108,.13);
+      spot('#7af5ac',[x,y+.31,z],.05,.065);
+    }
+  }
+  rail(-.985);
+  for(let i=steps;i>=-1;i--){
+    const d=i+t%1,lo=Math.max(0,(d-.5)*.4),hi=Math.min(8,(d+.5)*.4);
+    if(hi<=lo)continue;
+    const height=Math.max(0,Math.min(4,d*.2));
+    wall('#304859',lo,Math.max(0,height-.2),height,-.9,.9);
+    slab('#657987',height,lo,hi,-.9,.9);
+    for(let j=-7;j<=7;j++)strip('#506673',.013,[j*.11,height,lo],[j*.11,height,hi]);
+    strip('#f5c455',.032,[-.9,height,lo],[.9,height,lo]);
+  }
+  function person(p){
+    const elapsed=t-p.start,waiting=elapsed<0,arrived=t>=p.end;
+    const walking=waiting||p.walk||arrived;
+    let z=waiting?elapsed*.4:arrived?8+(t-p.end)*1.1:elapsed*p.speed*.4;
+    let y=waiting?0:arrived?4:elapsed*p.speed*.2;
+    if(z< -5||z>10.7)return;
+    const x=p.x,phase=walking?Math.PI*(waiting?elapsed*1.5:arrived?(t-p.end)*2:elapsed):0;
+    const swing=Math.sin(phase),lift=Math.abs(swing);
+    const size=.94+.035*(p.i%4);
+    const P=(dx,h,dz=0)=>[x+dx,y+h*size,z+dz];
+    const coat=p.walk?warm[p.i%warm.length]:colors[p.i%colors.length];
+    const hair=['#292934','#463930','#202839','#735544'][p.i%4];
+    const bounce=walking?.04*lift:0;
+    const lean=p.walk&&!waiting?.11:.025;
+    spot('#142e4340',P(0,.01),.29,.083);
+    for(const side of [-1,1]){
+      const stride=side*swing;
+      const rise=walking?Math.max(0,Math.cos(phase)*side)*.105:0;
+      const foot=P(side*.105,.065+rise,stride*.19);
+      const knee=P(side*.11,.426+bounce+rise*.75,.038+stride*.09+rise*.56);
+      strip('#253144',.148,P(side*.1,.823+bounce),knee);
+      strip('#35465c',.125,knee,foot);
+      strip('#142331',.108,foot,P(side*.105,.058+rise,stride*.19+.12));
+    }
+    strip(coat,.409,P(0,.92+bounce),P(0,1.235+bounce,lean));
+    for(const side of [-1,1]){
+      const shoulder=P(side*.19,1.27+bounce,lean);
+      const elbow=P(side*.246,1.008+bounce,lean-side*swing*.13);
+      const hand=P(side*.245,.81+bounce,lean+.1-side*swing*.24);
+      strip(coat,.134,shoulder,elbow);strip(coat,.116,elbow,hand);
+      spot('#d6a07e',hand,.056,.072);
+    }
+    if(p.i%3!==1){
+      strip('#172d42',.29,P(0,.984+bounce,-.184),P(0,1.235+bounce,-.18+lean));
+      strip('#455668',.172,P(0,.97+bounce,-.253),P(0,1.046+bounce,-.253));
+    }
+    spot('#d5a17f',P(0,1.544+bounce,lean),.16,.18);
+    spot(hair,P(0,1.598+bounce,lean-.03),.174,.183);
+    if(p.i%4===0)spot(hair,P(0,1.62+bounce,lean-.17),.095,.096);
+  }
+  const place=p=>t<p.start?(t-p.start)*.4:t>=p.end?8+(t-p.end)*1.1:(t-p.start)*p.speed*.4;
+  model.people.filter(p=>place(p)>-5&&place(p)<10.7).sort((p,q)=>place(q)-place(p)||p.x-q.x).forEach(person);
+  rail(.985);
+}
+let models,start,frame;
+function show(now){
+  const t=Math.max(0,(now-start)*rate/1000);
+  models.forEach((model,i)=>{
+    const [done,wait,seconds]=counts(model,t);
+    get('done'+i).textContent=done;
+    get('wait'+i).textContent=wait;
+    get('sec'+i).textContent=seconds;
+    render(views[i],model,Math.min(t,model.finish));
+  });
+  if(t<Math.max(...models.map(m=>m.finish)))frame=requestAnimationFrame(show);
+}
+function restart(){
+  cancelAnimationFrame(frame);
+  const n=Number(get('number').value),w=Number(get('share').value);
+  get('num').textContent=n+'人';
+  get('pct').textContent=w+'%';
+  models=[schedule(n,w,false),schedule(n,w,true)];
+  start=performance.now();
+  show(start);
+}
+get('number').oninput=get('share').oninput=restart;
+window.addEventListener('resize',()=>{
+  resize();cancelAnimationFrame(frame);show(performance.now());
+});
+resize();restart();
+</script>
+</body>
+</html>

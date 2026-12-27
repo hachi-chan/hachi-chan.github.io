@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ケーキを等分する</title>
+<meta name="description" content="切る順番が、1本ずつ出ます。人数や大きさも、つまみで変えられます。AIに頼み文を1通だけ渡して、返ってきたページです。">
+<meta name="theme-color" content="#fbf6ef">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ケーキを7人で等分する">
+<meta property="og:description" content="切る順番が、1本ずつ出ます。人数や大きさも、つまみで変えられます。AIに頼み文を1通だけ渡して、返ってきたページです。">
+<meta property="og:image" content="https://hachi-chan.github.io/mihon/cake/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://hachi-chan.github.io/mihon/cake/">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fbf6ef;color:#462b34;font:15px/1.55 system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:16px}h1{margin:0;font:700 25px/1.45 system-ui}
+h2{font-size:18px;margin:18px 0 8px}p{margin:5px 0 10px}small,footer{font-size:12px;color:#705e59}
+#cake{width:100%;height:clamp(275px,42vh,390px);display:block}
+#strip{width:100%;height:142px;display:block;background:white;border-radius:15px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px}
+label{font-size:13px}label b{float:right}input{width:100%;accent-color:#b42049;display:block;margin:6px 0}
+button{font:inherit;font-weight:700;color:white;border:none;border-radius:14px;background:#9f2144;padding:10px 3px}
+button:disabled{opacity:.4}nav{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:7px;margin:4px 0 13px}
+#status{text-align:center;color:#982549;font-weight:bold}
+.nums{background:#472936;color:white;padding:14px;border-radius:17px;text-align:center;margin:9px 0}
+.nums strong{display:block;font-size:clamp(27px,7vw,42px);line-height:1.25;font-variant-numeric:tabular-nums}
+#off{color:#ffbc8e}.nums small{color:#f4ded9;grid-column:1/-1}
+ol{padding-left:23px;margin-top:0}li{padding:3px 0}
+footer{padding-top:12px;border-top:1px solid #ccb8ad;margin-top:16px}
+</style>
+<main>
+<h1>丸いケーキを<span id="who"></span>で</h1>
+<small>真ん中から印までを1本ずつ。反対側まで切り抜かない。</small>
+<canvas id="cake"></canvas>
+<div id="status" aria-live="polite"></div>
+<nav><button id="back">1本戻る</button><button id="cut">次を切る</button><button id="zero">最初へ</button></nav>
+<div class="grid">
+<label>人数<b id="nv"></b><input id="n" type="range" min="2" max="12" value="7"></label>
+<label>いちご<b id="sv"></b><input id="s" type="range" min="0" max="20" value="7"></label>
+<label>直径<b id="dv"></b><input id="d" type="range" min="12" max="30" value="18"></label>
+<label>高さ<b id="hv"></b><input id="h" type="range" min="3" max="12" value="6"></label>
+</div>
+<h2>いちばん大きい一切れと小さい一切れ</h2>
+<label>外周の印が1つだけずれる量<b id="ev"></b><input type="range" id="e" min="0" max="10" step="0.5" value="3"></label>
+<div class="grid nums">
+<div>印どおり<strong>0.0%</strong></div><div id="err"><span id="offName"></span><strong id="off"></strong></div>
+<small>全部切ったとき、大きい方が小さい方より何％大きいか。いちごは別に分ける。</small>
+</div>
+<p id="detail"></p>
+<h2>紙の帯で印をつける</h2>
+<canvas id="strip"></canvas>
+<ol>
+<li>いちごを外す。同じ直径の紙の円を作り、半分に2回折る。開いて折り目の交点を中心の目印にする。</li>
+<li>細い紙の帯を円のふちに沿わせ、ちょうど一周で印をつける。長さは約<b id="round"></b>。</li>
+<li>帯をまっすぐに伸ばす。片端をノートの横線に合わせ、一周の印をそこから<b id="gaps"></b>下の線に合わせて斜めに置く。間の線と交わる所に印をつける。紙が短ければ同じ間隔の線を延長する。</li>
+<li>円に巻き戻し、帯の印を円のふちに写す。ケーキに合わせ、中心と外周を清潔なつまようじで軽く印づけして紙を外す。頂点の印から時計回りに、毎回中心からふちへ切る。</li>
+</ol>
+<footer id="assume"></footer>
+</main>
+<script>
+const $=x=>document.getElementById(x),tau=2*Math.PI,topA=-Math.PI/2
+let n,d,h,s,e,step=0,anim=0,started=0,token=0
+function pen(id){
+ const cv=$(id),w=cv.clientWidth,b=cv.clientHeight,r=Math.min(3,window.devicePixelRatio||1)
+ cv.width=Math.round(w*r);cv.height=Math.round(b*r)
+ let g=cv.getContext('2d');g.scale(r,r)
+ return [g,w,b]
+}
+function line(g,a,b,c,width=1){
+ g.strokeStyle=c;g.lineWidth=width;g.beginPath();g.moveTo(...a);g.lineTo(...b);g.stroke()
+}
+function dot(g,p,r,c){
+ g.fillStyle=c;g.beginPath();g.arc(p[0],p[1],r,0,tau);g.fill()
+}
+function txt(g,t,p,c='#4d2734',size=12){
+ g.fillStyle=c;g.textAlign='center';g.textBaseline='middle';g.font='bold '+size+'px sans-serif';g.fillText(t,...p)
+}
+function draw(){
+ let [g,w,b]=pen('cake'),tilt=.59,side=Math.sqrt(1-tilt*tilt)
+ let scale=Math.min((w-66)/Math.max(18,d),(b-70)/(d*tilt+h*side))
+ let R=d*scale/2,H=h*scale*side,C=w/2,Y=(b-H)/2
+ const pos=(a,r=R,z=0)=>[C+r*Math.cos(a),Y+tilt*r*Math.sin(a)+z]
+ function oval(x,y,r,v,c){
+  g.fillStyle=c;g.beginPath();g.ellipse(x,y,r,v,0,0,tau);g.fill()
+ }
+ function layer(z0,z1,shades){
+  let grad=g.createLinearGradient(C-R,0,C+R,0)
+  shades.forEach((v,i)=>grad.addColorStop(i/(shades.length-1),v))
+  g.beginPath();g.ellipse(C,Y+z0,R,R*tilt,0,0,Math.PI)
+  g.ellipse(C,Y+z1,R,R*tilt,0,Math.PI,0,true)
+  g.closePath();g.fillStyle=grad;g.fill()
+ }
+ oval(C+3,Y+H+6,R+13,(R+14)*tilt,'#e1d4c9')
+ oval(C,Y+H+1,R+12,(R+12)*tilt,'#fff')
+ oval(C,Y+H+2,R+5,(R+5)*tilt,'#eee3da')
+ const bread=['#b96d3a','#f5ca80','#e6ab5e','#a96039'],cream=['#d1a585','#fff9ea','#ffedd2','#ce997b']
+ layer(.60*H,H,bread);layer(.49*H,.60*H,cream);layer(.43*H,.49*H,['#8c223f','#e9556b','#a11637'])
+ layer(.12*H,.43*H,bread);layer(0,.12*H,cream)
+ let glaze=g.createRadialGradient(C-R*.25,Y-R*.15,0,C,Y,R)
+ glaze.addColorStop(0,'#fffdf5');glaze.addColorStop(1,'#ffe4c7')
+ oval(C,Y,R,R*tilt,glaze)
+ function stroke(i,v,color){
+  let a=topA+i*tau/n
+  line(g,[C,Y],pos(a,R*Math.min(1,v*1.35)),color,2.4)
+  if(v>.74&&Math.sin(a)>0)line(g,pos(a),pos(a,R,H*(v-.74)/.26),color,2.1)
+ }
+ for(let i=0;i<step;i++)stroke(i,1,'#693a38')
+ if(step<n)stroke(step,anim,'#c5244f')
+ dot(g,[C,Y],4,'#592735')
+ if(step===0&&anim===0){
+  let r=Math.min(R*.14,R*1.85/Math.max(1,s),14)
+  let fruit=Array.from({length:s},(_,i)=>pos(topA+(i+.5)*tau/s,R*.71)).sort((a,b)=>a[1]-b[1])
+  for(let [x,y] of fruit){
+   oval(x+1,y,r,r*.45,'#eab698')
+   let red=g.createRadialGradient(x-r*.33,y-r*1.35,0,x,y-r*.72,r*1.24)
+   red.addColorStop(0,'#ff7d75');red.addColorStop(.65,'#d92e4c');red.addColorStop(1,'#981e36')
+   oval(x,y-r*.8,r*.84,r*1.1,red)
+   for(let j=0;j<5;j++)dot(g,[x+((j%3)-1)*r*.4,y-r*(.60+Math.floor(j/3)*.61)],r*.085,'#fff1ae')
+   for(let j=-1;j<=1;j++)oval(x+j*r*.34,y-1.83*r+Math.abs(j)*r*.09,r*.36,r*.18,'#38845a')
+  }
+ }
+ for(let i=0;i<n;i++){
+  let a=topA+i*tau/n,p=pos(a),q=[p[0]+17*Math.cos(a),p[1]+16*Math.sin(a)+(Math.sin(a)>.04?H:0)]
+  let c=i===step?'#cc2146':i<step?'#668479':'#94634e'
+  dot(g,p,i===step?4.5:3.1,c);dot(g,q,10,c);txt(g,i+1,q,'white',11)
+ }
+ $('status').textContent=step===n?n+'切れに等分しました':anim>0?(step+1)+'本目を切っています':(step===0?'いちごを外して、':'')+'中心から '+(step+1)+' 番へ'
+ $('back').disabled=step===0||anim>0;$('cut').disabled=step===n||anim>0
+ $('cut').textContent=step===0?'1本目を切る':'次を切る'
+}
+function paper(){
+ let [g,w,b]=pen('strip'),a=[24,24],z=[w-24,b-24]
+ for(let i=0;i<=n;i++){
+  let y=a[1]+(z[1]-a[1])*i/n
+  line(g,[7,y],[w-7,y],'#cadbdf',1)
+ }
+ line(g,a,z,'#ffdc93',12)
+ for(let i=0;i<=n;i++){
+  let x=a[0]+(z[0]-a[0])*i/n,y=a[1]+(z[1]-a[1])*i/n
+  dot(g,[x,y],3.2,'#af2643')
+  txt(g,i===n?'一周':i+1,[x,y-13],'#632e38',11)
+ }
+}
+function read(){
+ n=+$('n').value;d=+$('d').value;h=+$('h').value;s=+$('s').value;e=+$('e').value
+ $('nv').textContent=$('who').textContent=n+'人'
+ $('dv').textContent=d+'cm';$('hv').textContent=h+'cm';$('sv').textContent=s+'個'
+ $('offName').textContent=$('ev').textContent=e+'mmずれ'
+ let circumference=Math.PI*d*10,L=circumference/n,V=Math.PI*(d/2)**2*h/n
+ $('off').textContent=(200*e/(L-e)).toFixed(1)+'%'
+ $('detail').textContent='印の間隔は約'+L.toFixed(1)+'mm。理想は1人約'+V.toFixed(1)+'cm³。ずれると最小約'+(V*(1-e/L)).toFixed(1)+'cm³、最大約'+(V*(1+e/L)).toFixed(1)+'cm³。'
+ $('round').textContent=circumference.toFixed(1)+'mm';$('gaps').textContent=n+'マス'
+ $('assume').textContent='仮定｜初期値は直径18cm、高さ6cm、7人、いちご7個、ずれ3mm。範囲は直径12〜30cm、高さ3〜12cm、2〜12人、いちご0〜20個、ずれ0〜10mm。高さのそろった円柱で、飾りは体積に含めない。中心は固定し、外周の印1つだけが円に沿ってずれ、切り口は垂直。刃の厚さは0。印の間隔をL、ずれをeとすると、差は（最大−最小）÷最小×100＝2e÷（L−e）×100。表示は小数1桁。図は印どおりの切り方で、1本0.8秒。'
+ paper();draw()
+}
+function reset(){token++;anim=0;step=0;read()}
+$('cut').onclick=()=>{
+ if(anim||step===n)return
+ let id=++token;started=performance.now();anim=.001;draw()
+ function tick(now){
+  if(id!==token)return
+  anim=Math.min(1,Math.max(.001,(now-started)/800))
+  if(anim===1){step++;anim=0;draw()}else{draw();requestAnimationFrame(tick)}
+ }
+ requestAnimationFrame(tick)
+}
+$('back').onclick=()=>{if(!anim&&step){step--;draw()}}
+$('zero').onclick=reset
+for(let id of ['n','d','h','s'])$(id).oninput=reset
+$('e').oninput=read;window.onresize=read;reset()
+</script>
+</html>

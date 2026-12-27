@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>上下、両方押すと早い？</title>
+<meta name="description" content="階数、台数、両方を押す人の割合を、つまみで変えてくらべられます。AIに頼み文を1通だけ渡して、返ってきたページです。数字は仮の物です。">
+<meta name="theme-color" content="#0c1929">
+<meta property="og:type" content="website">
+<meta property="og:title" content="エレベーターの上下、両方押すと早い？">
+<meta property="og:description" content="階数、台数、両方を押す人の割合を、つまみで変えてくらべられます。AIに頼み文を1通だけ渡して、返ってきたページです。数字は仮の物です。">
+<meta property="og:image" content="https://hachi-chan.github.io/mihon/elevator/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://hachi-chan.github.io/mihon/elevator/">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0c1929;color:#f0f6ff;font:14px system-ui,sans-serif}
+main{max-width:760px;margin:auto;padding:14px 10px}h1{font-size:21px;margin:0 0 6px}
+.row{display:flex;gap:8px}label,article{flex:1;min-width:0}label{display:block;font-size:12px}
+input{width:100%;margin:8px 0;accent-color:#83e6df}b{font-variant-numeric:tabular-nums}
+article{--c:#75e5d6;background:#132941;border-top:3px solid var(--c);border-radius:10px;padding:8px}
+article+article{--c:#ffbc76}h2{font-size:clamp(12px,3.5vw,17px);color:var(--c);margin:0 0 4px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:4px;font-size:11px;color:#d6e4f2}
+.stats b{display:block;font-size:clamp(18px,5.3vw,29px);color:white;white-space:nowrap}
+.stats div:last-child{grid-column:span 2}.stats div:last-child b{display:inline;color:var(--c);margin-left:5px;font-size:17px}
+canvas{display:block;width:100%;height:clamp(300px,46vh,495px)}small,p{color:#c1d3e4;line-height:1.6}
+p{margin:6px 0 10px;font-size:12px}button{color:#0b1930;background:#b5eee9;border:0;border-radius:18px;min-height:38px;padding:6px 14px;font-weight:bold}
+footer{font-size:12px;line-height:1.65;color:#b2c7dc;padding:10px 2px}nav{display:flex;align-items:center;gap:8px;margin-top:10px}#time{margin-left:auto}
+</style>
+<main>
+<h1>上下、両方押すと早い？</h1>
+<p>同じ人が同じ時刻に来る。行きたい向きのかごが着いて乗れるまでを秒で比較。</p>
+<div class="row">
+<label>階数 <b id="ft"></b><input id="f" type="range" min="3" max="16" value="10"></label>
+<label>台数 <b id="kt"></b><input id="k" type="range" min="1" max="4" value="2"></label>
+<label>両押し <b id="rt"></b><input id="r" type="range" min="0" max="10" value="5"></label>
+</div>
+<div id="pair" class="row"></div>
+<nav><button id="play">一時停止</button><button id="again">はじめから</button><b id="time"></b></nav>
+<p>● 白は片方、<span style="color:#ffbc76">● オレンジは両方</span>。矢印は進む向き。左の「同じ人」は右で両方押す人だけを抜き出した平均。</p>
+<footer id="notes"></footer>
+</main>
+<script>
+const $=id=>document.getElementById(id),sign=Math.sign
+let F,K,R,t,people,a,b,running,last,credit
+for(let i=0;i<2;i++)$('pair').insertAdjacentHTML('beforeend',
+ '<article><h2 id="title'+i+'"></h2><div class="stats"><div>平均（秒）<b id="avg'+i+'"></b></div><div>最長（秒）<b id="max'+i+'"></b></div><div>'+(i?'両押し':'同じ人')+'平均<b id="sub'+i+'"></b></div></div><canvas id="cv'+i+'"></canvas><small id="info'+i+'"></small></article>')
+function make(side){
+ return {side,cars:Array.from({length:K},(_,i)=>({x:0,d:0,wait:0,move:0,i,load:[]})),calls:[],queue:[],done:[]}
+}
+function reset(){
+ F=+$('f').value; K=+$('k').value; R=+$('r').value
+ $('ft').textContent=F+'階';$('kt').textContent=K+'台';$('rt').textContent=R+'割'
+ $('title0').textContent='行く向きだけ';$('title1').textContent=R+'割が両方押す'
+ t=0;credit=0;last=performance.now();running=true
+ let seed=271227,rand=n=>Math.floor(((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)*n)
+ people=[]
+ for(let i=0,at=0;i<60;i++){
+  let x=rand(F),y=rand(F-1);if(y>=x)y++
+  people.push({x,y,d:sign(y-x),at,i,both:false});at+=2+rand(5)
+ }
+ let ids=people.filter(p=>p.x>0&&p.x<F-1)
+ for(let i=ids.length-1;i>0;i--){let j=rand(i+1);[ids[i],ids[j]]=[ids[j],ids[i]]}
+ let n=Math.round(ids.length*R/10)
+ ids.slice(0,n).forEach(p=>p.both=true)
+ $('notes').textContent='仮定｜'+F+'階・'+K+'台、初期値10階・2台・5割。全車1階から。60人、最初は0秒、次は2〜6秒後。出発階は全階、行き先は別の階から等確率。両押しできる中間階の'+ids.length+'人から'+R+'割（四捨五入で'+n+'人）を抽選。乱数の種271227。1階分2秒、乗降で4秒停止。定員なし。呼びは同じ階・向きで共有し、近い車に固定。同距離なら担当の呼びが少ない順、次に左から。前方の用事がなくなると反転。逆向きの空呼びも停車しないと消えない。1秒刻み・15倍速。乗れた人のみ集計し、小数1桁に丸める。全車の用事が終わるまで再生。特定の機種の制御は再現していない。'
+ a=make(0);b=make(1);step(a);step(b);show()
+}
+function call(s,x,d){
+ if(s.calls.some(h=>h.x===x&&h.d===d))return
+ const gap=c=>Math.abs(c.x+c.d*c.move/2-x)
+ const count=c=>s.calls.filter(h=>h.car===c).length
+ let car=s.cars.slice().sort((u,v)=>gap(u)-gap(v)||count(u)-count(v)||u.i-v.i)[0]
+ s.calls.push({car,x,d})
+}
+function step(s){
+ for(const p of people)if(p.at===t){
+  s.queue.push(p);call(s,p.x,p.d);if(s.side&&p.both)call(s,p.x,-p.d)
+ }
+ for(const c of s.cars){
+  if(c.wait>0&&--c.wait>0)continue
+  if(c.move>0){if(--c.move>0)continue;c.x+=c.d}
+  let drop=c.load.some(p=>p.y===c.x)
+  c.load=c.load.filter(p=>p.y!==c.x)
+  let jobs=s.calls.filter(h=>h.car===c),targets=[...c.load.map(p=>p.y),...jobs.map(h=>h.x)]
+  const here=()=>jobs.find(h=>h.x===c.x&&h.d===c.d)
+  if(!targets.length)c.d=0
+  else if(!c.d){
+   let near=jobs.slice().sort((u,v)=>Math.abs(u.x-c.x)-Math.abs(v.x-c.x))[0]
+   c.d=sign(near.x-c.x)||near.d
+  }
+  if(c.d&&!here()&&!targets.some(x=>(x-c.x)*c.d>0))c.d=-c.d
+  let h=here()
+  if(h){
+   s.calls.splice(s.calls.indexOf(h),1)
+   s.queue=s.queue.filter(p=>{
+    if(p.x!==c.x||p.d!==c.d)return true
+    c.load.push(p);s.done.push({i:p.i,both:p.both,w:t-p.at});return false
+   })
+  }
+  if(h||drop)c.wait=4
+  else if(c.d)c.move=2
+ }
+}
+function finished(s){return s.done.length===60&&!s.calls.length&&s.cars.every(c=>!c.load.length&&!c.move&&!c.wait)}
+function render(s){
+ let id=s.side,cv=$('cv'+id),w=cv.clientWidth,h=cv.clientHeight,dpr=Math.min(3,window.devicePixelRatio||1)
+ let mean=arr=>arr.length?(arr.reduce((x,p)=>x+p.w,0)/arr.length).toFixed(1):'—'
+ $('avg'+id).textContent=mean(s.done)
+ $('max'+id).textContent=s.done.length?Math.max(...s.done.map(p=>p.w)):'—'
+ $('sub'+id).textContent=mean(s.done.filter(p=>p.both))+' 秒'
+ $('info'+id).textContent='乗車 '+s.done.length+'/60人 待ち '+s.queue.length+'人'
+ if(!w||!h)return
+ cv.width=w*dpr;cv.height=h*dpr
+ let g=cv.getContext('2d');g.scale(dpr,dpr)
+ let H=(h-28)/F,W=w-35,S=W*.64/K,ink=id?'#ffbc76':'#75e5d6'
+ function P(x,y,z=0){return [19+x+z*.52,h-14-y-z*.32]}
+ function face(col,points){
+  g.beginPath();points.forEach((p,i)=>i?g.lineTo(...P(...p)):g.moveTo(...P(...p)));g.closePath();g.fillStyle=col;g.fill()
+ }
+ function box(x,y,z,u,v,d,front,top,side){
+  let A=x+u,B=y+v,C=z+d
+  face(side,[[A,y,z],[A,B,z],[A,B,C],[A,y,C]])
+  face(top,[[x,B,z],[A,B,z],[A,B,C],[x,B,C]])
+  face(front,[[x,y,z],[A,y,z],[A,B,z],[x,B,z]])
+ }
+ function label(str,x,y,col,px=10){g.font='bold '+px+'px sans-serif';g.textAlign='center';g.fillStyle=col;g.fillText(str,x,y)}
+ for(let i=0;i<F;i++){
+  let y=i*H
+  box(0,y,17,W,H,1,'#263e55','#3c5571','#203142')
+  for(let j=0;j<K;j++)box(j*S+1,y,14,S-2,H,1,'#0b1929','#314d64','#172638')
+  box(0,y,0,W,1.8,18,'#7691a9','#526e84','#233e55')
+  label(i+1,8,h-13-y-H*.38,'#cce3fa')
+  let q=s.queue.filter(p=>p.x===i)
+  q.slice(0,3).forEach((p,j)=>{
+   let x=W*.64+4+j*Math.min(9,W*.09),u=Math.min(H*.34,12),col=id&&p.both?'#ffbc76':'#f1f8ff'
+   box(x,y+2,3,4,u,3,col,col,'#7797a8')
+   g.beginPath();g.arc(...P(x+2,y+u+5,3),2.4,0,Math.PI*2);g.fillStyle=col;g.fill()
+  })
+  if(q.length>3)label('+'+(q.length-3),w-10,h-19-y,'white',9)
+ }
+ for(const c of s.cars){
+  let y=(c.x+c.move*c.d/2)*H+2,x=c.i*S+1,v=H*.78
+  box(x,y,0,S-2,v,10,ink,'#e8fbff','#426783')
+  box(x+2,y+1,0,S-6,v-3,0,c.wait?'#102338':'#254258',ink,ink)
+  let p=P(x+S/2-1,y+v/2-3)
+  label(c.d>0?'↑':c.d<0?'↓':'·',...p,ink,Math.min(15,H*.55))
+ }
+}
+function show(){
+ render(a);render(b)
+ let end=finished(a)&&finished(b);if(end)running=false
+ $('play').textContent=end?'再生':running?'一時停止':'続き'
+ $('time').textContent=t+'秒'+(end?' 終了':'')
+}
+function loop(now){
+ if(running){
+  credit+=(now-last)*.015
+  while(credit>=1&&!(finished(a)&&finished(b))){t++;step(a);step(b);credit--}
+  show()
+ }
+ last=now;requestAnimationFrame(loop)
+}
+for(let el of ['f','k','r'])$(el).oninput=reset
+$('play').onclick=()=>{if(finished(a)&&finished(b))reset();else{running=!running;last=performance.now();show()}}
+$('again').onclick=reset;window.onresize=show
+reset();requestAnimationFrame(loop)
+</script>
+</html>
