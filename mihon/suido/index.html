@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>今夜、外の水道は凍る？</title>
+<meta name="description" content="明日の朝の最低気温と風から、外の水道の管が何時ごろつまるか、細く出すなら1分に何mLかを計算します。">
+<meta name="theme-color" content="#101c2c">
+<meta property="og:type" content="website">
+<meta property="og:title" content="今夜、外の水道は凍る？">
+<meta property="og:description" content="明日の朝の最低気温と風から、何時ごろつまるか、細く出すなら1分に何mLかを計算します。">
+<meta property="og:image" content="https://hachi-chan.github.io/mihon/suido/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://hachi-chan.github.io/mihon/suido/">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+*{box-sizing:border-box}
+html{background:#101c2c;color:#eef4f8;-webkit-text-size-adjust:100%}
+body{margin:0;font:16px/1.7 "Hiragino Sans","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:940px;margin:0 auto;padding:16px 16px 48px}
+h1{font-size:clamp(21px,5.8vw,30px);line-height:1.35;margin:0 0 10px;font-weight:800}
+.futa{display:grid;gap:18px}
+#e{display:block;width:100%;height:auto;aspect-ratio:36/29;touch-action:pan-y}
+#kotae{font-size:clamp(22px,6.2vw,30px);line-height:1.4;font-weight:800;margin:2px 0 4px;min-height:1.4em}
+#kotae2{margin:0;color:#b9c8d6;min-height:3.4em}
+.hako{background:#1b2c42;border-radius:10px;padding:12px 14px;margin:14px 0 0}
+.hako b{font-size:20px}
+.hako p{margin:0}.hako p+p{margin-top:4px;color:#b9c8d6;font-size:14px}
+fieldset{border:0;margin:0 0 16px;padding:0;min-width:0}
+legend,.l{display:flex;justify-content:space-between;align-items:baseline;width:100%;font-weight:700;margin:0 0 4px;padding:0}.l output{font-size:22px;font-weight:800}
+.s{display:flex;gap:6px}.s label{flex:1;cursor:pointer}
+.s input{position:absolute;opacity:0;width:1px;height:1px}
+.s span{display:flex;align-items:center;justify-content:center;text-align:center;min-height:48px;padding:5px 6px;border:1.5px solid #5d7690;border-radius:8px;font-size:14px;line-height:1.35}
+.s input:checked+span{background:#cdeaf6;border-color:#cdeaf6;color:#0d1826;font-weight:800}
+.s input:focus-visible+span{outline:3px solid #ffd27a;outline-offset:2px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;margin:0;background:none;cursor:pointer;touch-action:pan-y}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(90deg,#cdeaf6,#3d86b8)}
+input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:linear-gradient(90deg,#cdeaf6,#3d86b8)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;margin-top:-12px;border-radius:50%;background:#fff;border:4px solid #101c2c;box-shadow:0 0 0 2px #fff}
+input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#fff;border:4px solid #101c2c;box-shadow:0 0 0 2px #fff}
+input[type=range]:focus-visible{outline:3px solid #ffd27a;outline-offset:2px;border-radius:6px}
+.chi{color:#b9c8d6;font-size:14px;margin:20px 0 0}
+@media(min-width:820px){.futa{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px 36px;align-items:start}}
+</style>
+<main>
+<h1>今夜、外の水道は凍る？</h1>
+<div class="futa">
+<div>
+<canvas id="e" role="img" aria-label="水道の管を切った面。まわりから氷が厚くなっていく。下は、夜10時から朝10時までの気温の線"></canvas>
+<p id="kotae" aria-live="polite"></p><p id="kotae2"></p>
+<div class="hako"><p>細く出しておくなら、<b id="ryo"></b></p><p id="ryo2"></p></div>
+</div>
+<div>
+<label class="l" for="s"><span>明日の朝の、最低気温</span><output id="so"></output></label>
+<input type="range" id="s" min="-12" max="1" step="1" value="-2">
+<fieldset><legend>今夜の風</legend><div class="s" data-n="kz"><label><input type="radio" name="kz" value="0"><span>ほとんど<br>ない</span></label><label><input type="radio" name="kz" value="2" checked><span>顔に<br>感じる</span></label><label><input type="radio" name="kz" value="4"><span>木の葉が<br>ゆれ続ける</span></label></div></fieldset>
+<fieldset><legend>管のまわりの保温材</legend><div class="s"><label><input type="radio" name="ho" value="0" checked><span>なし</span></label><label><input type="radio" name="ho" value="10"><span>1cm</span></label><label><input type="radio" name="ho" value="20"><span>2cm</span></label></div></fieldset>
+<fieldset><legend>管の太さ（内がわ）</legend><div class="s"><label><input type="radio" name="kd" value="13" checked><span>13mm</span></label><label><input type="radio" name="kd" value="20"><span>20mm</span></label></div></fieldset>
+<fieldset><legend>外に出ている長さ</legend><div class="s"><label><input type="radio" name="na" value="1"><span>1m</span></label><label><input type="radio" name="na" value="3" checked><span>3m</span></label><label><input type="radio" name="na" value="5"><span>5m</span></label></div></fieldset>
+</div>
+</div>
+<p class="chi">夜10時に水を使い終わり、昼は6度まで上がる日の計算です。管は塩化ビニル、はじめの水は8度。建物の向き、管の種類、夜空への冷え方で変わります。<strong>水道局の注意が出た日は、この計算より、そちらを先にしてください。</strong></p>
+<p class="chi">給湯器につながるお湯の管は、出す量が機種で決まっていることがあります。説明書の量に合わせてください。料金は、東京23区で1か月に11〜20m³使う家の、上下水道の単価（1m³あたり262円、税こみ）で計算しています。</p>
+</main>
+<script>
+const $=i=>document.getElementById(i),P=Math.PI,SB=5.67e-8,NU=1.33e-5,KA=.024;
+// 管の外がわから逃げる熱の強さ（W/m2K）。風なし=自然対流、風あり=横から当たる風
+const hS=(D,a,b)=>{const d=Math.abs(a-b);if(d<1e-3)return .3;const R=9.81/(273.15+(a+b)/2)*d*D**3/(NU*1.88e-5);return(.36+.518*R**.25/(1+(.559/.71)**(9/16))**(4/9))*KA/D};
+const hK=(D,v)=>{const r=v*D/NU;return(.3+.62*Math.sqrt(r)*Math.cbrt(.71)/(1+(.4/.71)**(2/3))**.25*(1+(r/282000)**(5/8))**.8)*KA/D};
+const on=(s,h)=>{const mx=Math.max(6,s+4);h=(h+24)%24;if(h>=6.5&&h<=14)return s+(mx-s)*(1-Math.cos(P*(h-6.5)/7.5))/2;const x=h>14?h-14:h+10;return mx+(s-mx)*(1-Math.cos(P*x/16.5))/2};
+// 1mの管を、夜10時から朝10時まで、10秒ずつ計算する
+function yoru(s,v,ho,d){const Di=d/1e3,Do=Di+(d==13?.005:.006),X=Do+2*ho/1e3,m=P/4*Di*Di*1e3,C=m*4186+P/4*(Do*Do-Di*Di)*1.4e6,L=334e3*m;let w=8,i=0,T=8,o=[];
+ for(let n=0;n<=4320;n++){const h=-2+n/360,a=on(s,h);if(n%6==0)o.push([h,a,w,i]);const H=(v?hK(X,v):hS(X,T,a))+3.6*SB*(273.15+(T+a)/2)**3,re=1/(H*P*X);
+  const ri=i>0?Math.log(1/Math.sqrt(Math.max(1-i,1e-3)))/(2*P*2.2):0,q=(w-a)/(ri+Math.log(Do/Di)/(2*P*.17)+(ho?Math.log(X/Do)/(2*P*.04):0)+re);T=a+q*re;
+  if(w>0||(i<=0&&q<0))w-=q*10/C;else{i+=q*10/L;if(i<0){w=-i*L/C;i=0}}if(w<0){i-=w*C/L;w=0}i=Math.min(i,1)}return o}
+// 出口を1度より下げない、いちばん少ない量（1分あたりmL）。いちばん寒い時の気温がずっと続くとして
+function ryou(s,v,ho,d,l){if(s>=0)return 0;const Di=d/1e3,Do=Di+(d==13?.005:.006),X=Do+2*ho/1e3,H=(v?hK(X,v):hS(X,2,s))+3.6*SB*(273.15+s/2)**3,R=1/(H*P*X)+Math.log(Do/Di)/(2*P*.17)+(ho?Math.log(X/Do)/(2*P*.04):0);return l/R/(Math.log((5-s)/(1-s))*4186)*6e4}
+const ji=h=>{h=Math.round(((h+24)%24)*2)/2%24;const f=Math.floor(h);return(f>=18?'夜の'+(f-12):f<4?(f==0?'夜中の0':'夜中の'+f):'朝の'+f)+'時'+(h%1>=.5?'半':'')+'ごろ'};
+const v1=n=>+document.querySelector(`input[name=${n}]:checked`).value;
+const IM=['mizu.webp','koori.webp'].map(s=>{const i=new Image;i.src=s;return i});
+let O=[],t0=0,te=null,g=$('e').getContext('2d');
+function kaku(p){const c=$('e'),W=c.clientWidth,H=W*29/36,D=Math.min(3,devicePixelRatio||1);if(c.width!=Math.round(W*D)){c.width=Math.round(W*D);c.height=Math.round(H*D)}g.setTransform(D,0,0,D,0,0);g.clearRect(0,0,W,H);
+ const n=O.length-1,r=O[Math.max(0,Math.min(n,Math.round(p*n)))],[h,a,w,i]=r,d=v1('kd'),ho=v1('ho'),Rm=H*.335,cx=W*.5,cy=H*.36,k=Rm/33*(ho==0?1.5:ho==10?1.2:1),Ri=d/2*k*(d==13?2.05:1.65),Ro=Ri*18/13,Rh=Ro+ho*k*.62,f=(R,s)=>{g.fillStyle=s;g.beginPath();g.arc(cx,cy,R,0,7);g.fill()};
+ if(ho){f(Rh,'#8d7d63');f(Rh-2,'#c3b294')}
+ const E=Ri*214/152.5,put=im=>g.drawImage(im,cx-E,cy-E,2*E,2*E);g.save();g.beginPath();g.arc(cx,cy,Ro*1.005,0,2*P);g.clip();if(IM[0].complete)put(IM[0]);g.restore();
+ if(i>0){const rr=Ri*Math.sqrt(1-i),michi=()=>{for(let z=0;z<=96;z++){const q=z/96*2*P,r=rr*(1+.012*Math.sin(5*q+1)+.007*Math.sin(11*q+.4));g[z?'lineTo':'moveTo'](cx+r*Math.cos(q),cy+r*Math.sin(q))}};
+  g.save();g.beginPath();g.arc(cx,cy,Ri*1.004,0,2*P);if(rr>1)michi();g.clip('evenodd');if(IM[1].complete)put(IM[1]);g.restore();if(rr>1){g.strokeStyle='#f4fbff';g.lineWidth=2;g.beginPath();michi();g.stroke()}}
+ g.textAlign='left';g.fillStyle='#eef4f8';g.font='800 '+Math.round(W*.058)+'px "Hiragino Sans","Noto Sans JP",sans-serif';const hh=(h+24)%24;g.fillText(Math.floor(hh)+':'+String(Math.floor(hh%1*60)).padStart(2,'0'),2,W*.06);
+ g.textAlign='right';g.fillText((a<0&&Math.round(a)<0?'−':'')+Math.abs(Math.round(a))+'度',W-2,W*.06);
+ // 気温の線
+ const y0=H*.955,y1=H*.78,mn=Math.min(...O.map(r=>r[1]),-2),mx=Math.max(...O.map(r=>r[1])),x=q=>10+q*(W-20),y=q=>y1+(mx-q)/(mx-mn)*(y0-y1-14);
+ g.strokeStyle='#5d7690';g.lineWidth=1;g.setLineDash([3,5]);g.beginPath();g.moveTo(10,y(0));g.lineTo(W-10,y(0));g.stroke();g.setLineDash([]);
+ const a1=O.findIndex(r=>r[3]>0),a2=O.findIndex(r=>r[3]>=.999);if(a1>=0){let b=O.findIndex((r,j)=>j>a1&&r[3]<=0);if(b<0)b=n;g.fillStyle='#d8f0fa30';g.fillRect(x(a1/n),y1-6,x((a2>=0?a2:b)/n)-x(a1/n),y0-y1);if(a2>=0){g.fillStyle='#d8f0fa';g.fillRect(x(a2/n),y1-6,x(1)-x(a2/n),y0-y1);}}
+ g.strokeStyle='#ffd27a';g.lineWidth=3;g.lineJoin='round';g.beginPath();O.forEach((r,j)=>g[j?'lineTo':'moveTo'](x(j/n),y(r[1])));g.stroke();
+ g.fillStyle='#ffd27a';g.strokeStyle='#101c2c';g.beginPath();g.arc(x(p),y(a),8,0,7);g.fill();g.stroke();
+ g.fillStyle='#b9c8d6';g.font='600 12px "Hiragino Sans","Noto Sans JP",sans-serif';g.textAlign='center';[[0,'22時'],[1/6,'0時'],[4/12,'2時'],[.5,'4時'],[8/12,'6時'],[10/12,'8時'],[1,'10時']].forEach(([q,s])=>{g.textAlign=q==0?'left':q==1?'right':'center';g.fillText(s,q==0?2:q==1?W-2:x(q),H-1)});
+ g.textAlign='left';g.fillText('0度',12,y(0)+14);if(a2>=0){g.fillStyle='#d8f0fa';g.font='800 13px "Hiragino Sans","Noto Sans JP",sans-serif';g.textAlign='right';g.fillText('つまっている',W-2,y1-13)}}
+function keisan(){const s=+$('s').value,v=v1('kz'),ho=v1('ho'),d=v1('kd'),l=v1('na');$('so').textContent=(s<0?'−':'')+Math.abs(s)+'度';O=yoru(s,v,ho,d);
+ const m=Math.max(...O.map(r=>r[3])),f=O.find(r=>r[3]>=.999),b=O.find(r=>r[3]>0);
+ $('kotae').textContent=f?ji(f[0])+'、つまる':m>=.5?'あと少しで、つまる':m>0?'つまる前に、朝が来る':'凍らない';
+ $('kotae2').textContent=f?`凍りはじめは、${ji(b[0])}。寝る前に、水を細く出しておく。`:m>=.5?`いちばん凍った時で、${Math.round(m*10)}割。風が少し強まれば、つまる。出しておくほうが安心。`:m>0?`いちばん凍った時で、${m<.1?'1割もいかない':Math.round(m*10)+'割'}。朝になれば、とけていく。`:'管の中の水は、0度まで下がらない。';
+ const r=ryou(s,v,ho,d,l),L=r*540/1e3,o=r/6;
+ $('ryo').textContent=r?`1分に約${r<20?Math.ceil(r):Math.ceil(r/5)*5}mL`:'今夜はいらない';
+ $('ryo2').textContent=r?`10秒で約${Math.round(o)}mL（計量スプーンの大さじ1杯が15mL）。夜10時から朝7時までで約${L<10?L.toFixed(0):Math.round(L)}L、東京23区なら${Math.max(1,Math.round(L*.2618))}円くらい。`:'';
+ t0=performance.now()}
+function loop(now){const u=((now-t0)/9000)%1.18;kaku(te!=null?te:matchMedia('(prefers-reduced-motion: reduce)').matches?.75:Math.min(1,u));requestAnimationFrame(loop)}
+const sawaru=e=>{const b=$('e').getBoundingClientRect();if(e.clientY<b.top+b.height*.72&&te==null)return;te=Math.max(0,Math.min(1,(e.clientX-b.left-10)/(b.width-20)))};
+$('e').addEventListener('pointerdown',e=>{sawaru(e);if(te!=null)$('e').setPointerCapture(e.pointerId)});$('e').addEventListener('pointermove',e=>{if(te!=null&&e.buttons)sawaru(e)});$('e').addEventListener('pointerup',e=>{if(te!=null){t0=performance.now()-te*9000;te=null}});
+document.querySelectorAll('input').forEach(i=>i.oninput=keisan);keisan();requestAnimationFrame(loop);
+</script>
