@@ -75,7 +75,7 @@ const NE=new THREE.Vector3(X(.66),0,.74),SO=new THREE.Vector3(X(2.16),.445,1.52)
 const ugoku=to=>{if(hop.b.distanceTo(to)<.1)return;hop.a.copy(cat.position);hop.b.copy(to);hop.t=0};
 // ---- 豆 ----
 const N=100,BM=new THREE.InstancedMesh(new THREE.SphereGeometry(1,14,10),new THREE.MeshStandardMaterial({roughness:.5}),N);BM.castShadow=true;BM.receiveShadow=true;BM.frustumCulled=false;G.add(BM);
-const c0=new THREE.Color('#f0cf92'),c1=new THREE.Color('#e2330b'),m4=new THREE.Matrix4(),qq=new THREE.Quaternion(),v3=new THREE.Vector3(),s3=new THREE.Vector3(),ex=new THREE.Vector3(1,0,0),vv=new THREE.Vector3();let OOK=3.1;
+const c0=new THREE.Color('#9a560f'),c1=new THREE.Color('#e2330b'),m4=new THREE.Matrix4(),qq=new THREE.Quaternion(),v3=new THREE.Vector3(),s3=new THREE.Vector3(),ex=new THREE.Vector3(1,0,0),vv=new THREE.Vector3();let OOK=3.1;
 // 道すじ
 const LG=new THREE.Group();G.add(LG);LG.visible=false;const lr1=new THREE.LineBasicMaterial({color:'#f0481c',transparent:true,opacity:.75}),lr0=new THREE.LineBasicMaterial({color:'#8fb4e8',transparent:true,opacity:.55});
 let B=[],H=null,t=0,hy=1,run=0,kazu=0,one=0,acc=0,first=[],michi=[];
@@ -96,7 +96,7 @@ function frame(dt){if(hop.t<1){hop.t=Math.min(1,hop.t+dt*2.1);const u=hop.t,e=u*
 const NM=['そのまま','壁に毛布','いす2つに毛布','丸めたタオル'],TN=['弱く','ふつう','強く'],oku=c=>c>50?'外':String(Math.round(c*100)),hei=()=>HYOU[st.t][st.k][st.o];
 const tag=()=>{$('tag').innerHTML=`帰ってきた豆<br><b>${kazu}</b>粒<small>${t.toFixed(1)}秒</small>`};
 function owari(){kaku();const c=OKU[st.o];$('re').innerHTML=c>50?'外へ投げた豆は、<em>1粒も帰ってこない</em>':`戸を通った100粒のうち、<span><em>${kazu}粒</em>が部屋へ帰ってきた</span>`;if(yoko){sen();LG.visible=true}ui()}
-function ui(){const h=hei(),c=OKU[st.o],m=HYOU[0][st.k][st.o];$('why').textContent=c>50?'玄関のドアやベランダから、外へ投げた時。道に落ちた豆は、すべるので拾うこと。':`同じ投げ方を200回くり返すと、平均は${Math.round(h)}粒。`+(st.t?`何もしない時の平均は${Math.round(m)}粒。`:`壁に毛布をかけると、平均${Math.round(HYOU[1][st.k][st.o])}粒。`);
+function ui(){const h=hei(),c=OKU[st.o],m=HYOU[0][st.k][st.o];$('why').textContent=c>50?'玄関のドアやベランダから、外へ投げた時。道に落ちた豆は、ふんで転ぶ人がいるので拾うこと。':`同じ投げ方を200回くり返すと、平均は${Math.round(h)}粒。`+(st.t?`何もしない時の平均は${Math.round(m)}粒。`:`壁に毛布をかけると、平均${Math.round(HYOU[1][st.k][st.o])}粒。`);
  BA.forEach((b,i)=>{const x=HYOU[st.t][st.k][i];b.innerHTML=`${Math.round(x)}<i style="height:${Math.max(3,x/70*88)}px"></i>${oku(OKU[i])}`;b.classList.toggle('on',i===st.o);b.setAttribute('aria-pressed',String(i===st.o));b.setAttribute('aria-label',`${OKU[i]>50?'外へ投げる':'奥行き'+oku(OKU[i])+'cm'}。平均${Math.round(x)}粒`)});
  [...$('to').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===st.t)));[...$('tu').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===st.k)))}
 const BA=OKU.map((_,i)=>{const b=document.createElement('button');b.type='button';b.onclick=()=>{st.o=i;kae()};$('ba').append(b);return b});
