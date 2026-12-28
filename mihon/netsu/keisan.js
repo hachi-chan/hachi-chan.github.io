@@ -1,7 +1,7 @@
 // 部屋の熱の逃げ方。いちばん単純な式: 逃げる熱(W) ＝ U値 × 面積 × 温度差。換気は 0.34 × 1時間に入れかわる回数 × 体積 × 温度差
 export const H=2.4,TANKA=31,COP={air:3.5,heater:1};
 export const TYPE={naka:{n:'マンションの中の部屋',big:1,small:0},kado:{n:'マンションの角部屋',big:1,small:1},ie1:{n:'一戸建ての1階',big:2,small:1},ie2:{n:'一戸建ての2階',big:1,small:1}};
-export const GLASS={1:{n:'1枚ガラス',u:6.51,g:6.0,f:7.35},2:{n:'2枚ガラス',u:4.65,g:3.4,f:7.35},3:{n:'内窓つき',u:2.91,g:2.7,f:2.9}};
+export const GLASS={1:{n:'1枚ガラス',u:6.51,g:6.0,f:7.35},2:{n:'2枚ガラス',u:4.65,g:3.3,f:7.35},3:{n:'内窓つき',u:2.91,g:2.7,f:2.9}};
 export const RC=[0,.03,.10],RS=.10,RI=.11;
 const U={wall:{m:[1.2,.75],i:[1.3,.53]},ceil:{naka:[0,0],kado:[0,0],ie1:[.18,.12],ie2:[1.2,.24]},floor:{naka:[0,0],kado:[0,0],ie1:[.91,.34],ie2:[.2,.2]},ach:{m:[.5,.5],i:[1,.5]}};
 export const BIG=[1.7,2.0],SMALL=[1.7,1.1];
