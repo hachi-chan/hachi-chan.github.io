@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>月の満ち欠け</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#070a18;color:#e9edff;font-family:sans-serif}
+#a{position:fixed;inset:0 0 34% 0}#b{position:fixed;left:0;right:0;bottom:0;height:34%;display:flex;gap:14px;align-items:center;padding:0 16px;box-sizing:border-box;background:#0f1430}
+#b canvas{flex:none;border-radius:12px;background:#000}#n{font-size:22px;font-weight:700;margin:0 0 4px}#d{font-size:13px;line-height:1.6;margin:0 0 10px;color:#b9c2ea}
+#u{flex:1;min-width:0}input{width:100%}canvas{display:block;touch-action:none}
+</style>
+<script type="importmap">{"imports":{"three":"../lib/three.module.min.js","three/addons/":"../lib/jsm/"}}</script>
+</head>
+<body>
+<div id="a"></div>
+<div id="b"><canvas id="m" width="260" height="260" style="width:130px;height:130px"></canvas><div id="u"><p id="n"></p><p id="d"></p><input id="r" type="range" min="0" max="29.5" step="0.1" value="4" aria-label="新月からの日数"></div></div>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+const box=document.getElementById('a');
+const r=new THREE.WebGLRenderer({antialias:true});r.setPixelRatio(Math.min(devicePixelRatio,2));box.appendChild(r.domElement);
+const s=new THREE.Scene();s.background=new THREE.Color('#070a18');
+const c=new THREE.PerspectiveCamera(42,1,.1,200);c.position.set(0,11,13);
+const o=new OrbitControls(c,r.domElement);o.enableDamping=true;o.enablePan=false;o.minDistance=8;o.maxDistance=30;
+s.add(new THREE.AmbientLight('#8090ff',.12));
+const sun=new THREE.DirectionalLight('#fff6df',3.4);sun.position.set(-20,0,0);s.add(sun);
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const tex=(w,h,f)=>{const q=document.createElement('canvas');q.width=w;q.height=h;f(q.getContext('2d'));const t=new THREE.CanvasTexture(q);t.colorSpace=THREE.SRGBColorSpace;return t};
+const mt=tex(1024,512,x=>{x.fillStyle='#cfccc4';x.fillRect(0,0,1024,512);for(let i=0;i<46;i++){const a=rnd(0,1024),b=rnd(90,420),q=rnd(20,85);const g=x.createRadialGradient(a,b,0,a,b,q);g.addColorStop(0,'rgba(120,118,115,.55)');g.addColorStop(1,'rgba(120,118,115,0)');x.fillStyle=g;x.fillRect(a-q,b-q,q*2,q*2)}for(let i=0;i<260;i++){x.beginPath();x.arc(rnd(0,1024),rnd(0,512),rnd(1,7),0,7);x.fillStyle=i%2?'rgba(255,255,255,.28)':'rgba(90,88,85,.25)';x.fill()}});
+const et=tex(1024,512,x=>{x.fillStyle='#2b6cc4';x.fillRect(0,0,1024,512);x.fillStyle='#5fa35a';for(let i=0;i<26;i++){const a=rnd(0,1024),b=rnd(90,420);for(let j=0;j<9;j++){x.beginPath();x.ellipse(a+rnd(-60,60),b+rnd(-36,36),rnd(14,46),rnd(10,30),rnd(0,3),0,7);x.fill()}}x.fillStyle='rgba(255,255,255,.75)';x.fillRect(0,0,1024,26);x.fillRect(0,486,1024,26);x.fillStyle='rgba(255,255,255,.35)';for(let i=0;i<60;i++){x.beginPath();x.ellipse(rnd(0,1024),rnd(40,470),rnd(20,80),rnd(4,12),rnd(-.3,.3),0,7);x.fill()}});
+const earth=new THREE.Mesh(new THREE.SphereGeometry(1.5,64,48),new THREE.MeshStandardMaterial({map:et,roughness:.8}));s.add(earth);
+const moon=new THREE.Mesh(new THREE.SphereGeometry(.62,64,48),new THREE.MeshStandardMaterial({map:mt,roughness:1}));s.add(moon);
+const R=5.6;const ring=new THREE.Mesh(new THREE.RingGeometry(R-.02,R+.02,160),new THREE.MeshBasicMaterial({color:'#5d6bb0',side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;s.add(ring);
+const st=new THREE.BufferGeometry();const sp=[];for(let i=0;i<900;i++){const v=new THREE.Vector3().randomDirection().multiplyScalar(90);sp.push(v.x,v.y,v.z)}st.setAttribute('position',new THREE.Float32BufferAttribute(sp,3));s.add(new THREE.Points(st,new THREE.PointsMaterial({color:'#ffffff',size:.35})));
+// 太陽の光の向き
+for(const z of [-3.4,0,3.4]){const a=new THREE.ArrowHelper(new THREE.Vector3(1,0,0),new THREE.Vector3(-9.5,0,z),2.2,'#ffd45a',.6,.36);s.add(a)}
+const lb=tex(256,96,x=>{x.fillStyle='#ffd45a';x.font='bold 44px sans-serif';x.textAlign='center';x.fillText('太陽の光',128,62)});const ls=new THREE.Sprite(new THREE.SpriteMaterial({map:lb,transparent:true}));ls.position.set(-8.6,1.2,0);ls.scale.set(3.2,1.2,1);s.add(ls);
+// 地球から見た月
+const r2=new THREE.WebGLRenderer({canvas:document.getElementById('m'),antialias:true});r2.setPixelRatio(2);r2.setSize(130,130,false);
+const c2=new THREE.PerspectiveCamera(16,1,.1,50);
+const NM=[[1.2,'新月','太陽と同じ方向にあるので、見えない'],[5.2,'三日月','夕方、西の空の低い所に見える'],[8.9,'上弦の月','夕方に南の空。右半分が光る'],[13.3,'満ちていく月','夕方、東の空に見える'],[16.3,'満月','夕方に東からのぼり、一晩中見える'],[20.6,'欠けていく月','夜おそくのぼってくる'],[23.9,'下弦の月','真夜中にのぼる。左半分が光る'],[28.3,'細い月','明け方、東の空の低い所に見える'],[99,'新月','太陽と同じ方向にあるので、見えない']];
+const inp=document.getElementById('r');
+function put(){const d=+inp.value,a=Math.PI+d/29.53*2*Math.PI;moon.position.set(R*Math.cos(a),0,-R*Math.sin(a));moon.rotation.y=a;
+ const q=NM.find(e=>d<e[0]);document.getElementById('n').textContent=q[1]+'（新月から'+d.toFixed(1)+'日）';document.getElementById('d').textContent=q[2];
+ c2.position.set(0,0,0);c2.lookAt(moon.position)}
+inp.oninput=put;put();
+function fit(){const w=box.clientWidth,h=box.clientHeight;r.setSize(w,h);c.aspect=w/h;c.fov=w<h?56:42;c.updateProjectionMatrix()}addEventListener('resize',fit);fit();
+r.setAnimationLoop(()=>{earth.rotation.y+=.002;o.update();r.render(s,c);earth.visible=false;ring.visible=false;r2.render(s,c2);earth.visible=ring.visible=true});
+</script>
+</body>
+</html>

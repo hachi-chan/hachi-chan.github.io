@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>時計の歯車</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#20242b;color:#f1e6cf;font-family:sans-serif}canvas{display:block;touch-action:none}#t{position:fixed;left:0;right:0;bottom:14px;text-align:center;font-size:13px;line-height:1.7;padding:0 16px}input{width:70%}</style>
+<script type="importmap">{"imports":{"three":"../lib/three.module.min.js","three/addons/":"../lib/jsm/"}}</script>
+</head>
+<body>
+<div id="t"><div id="w"></div><input id="sp" type="range" min="1" max="600" value="60" aria-label="速さ"><div>左で本当の速さ、右へ動かすと早送り</div></div>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+const r=new THREE.WebGLRenderer({antialias:true});r.setPixelRatio(Math.min(devicePixelRatio,2));r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;r.toneMapping=THREE.ACESFilmicToneMapping;document.body.appendChild(r.domElement);
+const s=new THREE.Scene();s.background=new THREE.Color('#20242b');
+const c=new THREE.PerspectiveCamera(35,1,.1,100);c.position.set(5,4,15);
+const o=new OrbitControls(c,r.domElement);o.target.set(0,.4,0);o.enableDamping=true;o.enablePan=false;o.minDistance=8;o.maxDistance=28;
+s.add(new THREE.HemisphereLight('#fff3dc','#3b4252',1.6));const k=new THREE.DirectionalLight('#fff',3);k.position.set(5,8,9);k.castShadow=true;k.shadow.mapSize.set(2048,2048);for(const e of ['left','bottom'])k.shadow.camera[e]=-8;for(const e of ['right','top'])k.shadow.camera[e]=8;s.add(k);
+const m=.13; // 歯の大きさ。かみ合う歯車はみんな同じ
+const mat=q=>new THREE.MeshStandardMaterial({color:q,metalness:.85,roughness:.32});
+function gear(z,th,q){const R=z*m/2,ro=R+m*.95,ri=R-m*1.15,sh=new THREE.Shape(),st=Math.PI*2/z;
+ for(let i=0;i<z;i++){const a=i*st;const P=(rr,b)=>[rr*Math.cos(b),rr*Math.sin(b)];const p=[P(ri,a-st*.30),P(R,a-st*.245),P(ro,a-st*.12),P(ro,a+st*.12),P(R,a+st*.245),P(ri,a+st*.30)];p.forEach((e,j)=>i===0&&j===0?sh.moveTo(...e):sh.lineTo(...e))}sh.closePath();
+ if(R>1.1){const n=5,r1=.42,r2=ri-.28;for(let i=0;i<n;i++){const a0=i*2*Math.PI/n+.16,a1=(i+1)*2*Math.PI/n-.16;const h=new THREE.Path();h.absarc(0,0,r2,a0,a1,false);h.absarc(0,0,r1,a1,a0,true);h.closePath();sh.holes.push(h)}}
+ const g=new THREE.ExtrudeGeometry(sh,{depth:th,bevelEnabled:true,bevelSize:.012,bevelThickness:.012,bevelSegments:1,curveSegments:24});g.translate(0,0,-th/2);const e=new THREE.Mesh(g,mat(q));e.castShadow=e.receiveShadow=true;return e}
+const shaft=(x,y,z0,z1,rr=.09,q='#c9ced6')=>{const e=new THREE.Mesh(new THREE.CylinderGeometry(rr,rr,z1-z0,24),mat(q));e.rotation.x=Math.PI/2;e.position.set(x,y,(z0+z1)/2);e.castShadow=true;s.add(e);return e};
+// 秒針の軸 → 中間 → 分針（60分の1）→ 中間 → 時針（12分の1）
+const A=[];const put=(z,x,y,zz,q,w,ph=0)=>{const g=gear(z,.2,q);g.position.set(x,y,zz);g.userData={w,ph};s.add(g);A.push(g);return g};
+const d1=(8+60)*m/2,d2=(8+64)*m/2;
+const px=0,py=0;                       // まん中（分針・時針）
+const ax=-3.2,ay=2.2;
+// 秒: 8歯 → 60歯（7.5分の1） → 8歯 → 64歯（8分の1） = 60分の1
+const sx=px+d2*Math.cos(2.4)+d1*Math.cos(2.0),sy=py+d2*Math.sin(2.4)+d1*Math.sin(2.0);
+const mx=px+d2*Math.cos(2.4),my=py+d2*Math.sin(2.4);
+const ws=1;
+const mesh=(z1,z2,ang,ph1)=>{ // z1の位相ph1のとき、z2がかみ合う位相
+ return ang+Math.PI-(ang-ph1)*(-1)*(z1/z2)-Math.PI/z2};
+put(8,sx,sy,.9,'#e0b04a',-ws,0);
+const a1=Math.atan2(my-sy,mx-sx);put(60,mx,my,.9,'#c98f36',ws*8/60,mesh(8,60,a1,0));
+put(8,mx,my,.3,'#e0b04a',ws*8/60,0);
+const a2=Math.atan2(py-my,px-mx);put(64,px,py,.3,'#b5732c',-ws*8/60*8/64,mesh(8,64,a2,0));
+// 分 → 時: 16歯→48歯（3分の1）、15歯→60歯（4分の1）
+const d3=(16+48)*m/2,d4=(15+49)*m/2;const hx=px+d3*Math.cos(-.9),hy=py+d3*Math.sin(-.9);
+put(16,px,py,-.4,'#e0b04a',-ws/60,0);
+const a3=Math.atan2(hy-py,hx-px);put(48,hx,hy,-.4,'#c98f36',ws/180,mesh(16,48,a3,0));
+put(15,hx,hy,-1,'#e0b04a',ws/180,0);
+const a4=Math.atan2(py-hy,px-hx);put(49,px,py,-1,'#b5732c',-ws/720,mesh(15,49,a4,0));
+shaft(sx,sy,.2,2.2);shaft(mx,my,-.2,1.4);shaft(px,py,-1.4,2.2);shaft(hx,hy,-1.4,.1);
+// 針
+const hand=(l,w,q,x,y,z)=>{const g=new THREE.Group();const e=new THREE.Mesh(new THREE.BoxGeometry(w,l,.05),new THREE.MeshStandardMaterial({color:q,roughness:.5}));e.position.y=l/2-.25;e.castShadow=true;g.add(e);g.position.set(x,y,z);s.add(g);return g};
+const hs=hand(1.2,.05,'#e0503a',sx,sy,2.15),hm=hand(3,.12,'#f4f1ea',px,py,2.1),hh=hand(2,.18,'#f4f1ea',px,py,1.9);
+const back=new THREE.Mesh(new THREE.CircleGeometry(7,80),new THREE.MeshStandardMaterial({color:'#2d333d',roughness:.9}));back.position.z=-1.6;back.receiveShadow=true;s.add(back);
+let T=10*3600+9*60;let last=performance.now();const w=document.getElementById('w'),sp=document.getElementById('sp');
+function fit(){const a=innerWidth,b=innerHeight;r.setSize(a,b);c.aspect=a/b;c.fov=a<b?50:35;c.updateProjectionMatrix()}addEventListener('resize',fit);fit();
+r.setAnimationLoop(t=>{const dt=Math.min(.1,(t-last)/1000);last=t;T+=dt*sp.value;const q=T*2*Math.PI/60;for(const g of A)g.rotation.z=g.userData.ph+g.userData.w*q;hs.rotation.z=-q;hm.rotation.z=-T*2*Math.PI/3600;hh.rotation.z=-T*2*Math.PI/43200;
+ const S=Math.floor(T)%43200;w.textContent=Math.floor(S/3600)+'時'+Math.floor(S%3600/60)+'分'+S%60+'秒（'+sp.value+'倍の速さ）';o.update();r.render(s,c)});
+</script>
+</body>
+</html>

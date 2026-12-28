@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>6畳の部屋</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#eef0ec;font-family:sans-serif;color:#33403a}canvas{display:block;touch-action:none}
+#t{position:fixed;left:0;right:0;bottom:0;padding:12px 14px 16px;background:rgba(255,255,255,.9);font-size:13px;line-height:1.6}#t button{font-size:14px;padding:8px 12px;margin:4px 6px 0 0;border:1px solid #8ba195;border-radius:8px;background:#fff}#m{font-weight:700}</style>
+<script type="importmap">{"imports":{"three":"../lib/three.module.min.js","three/addons/":"../lib/jsm/"}}</script>
+</head>
+<body>
+<div id="t"><div id="m">家具を指で動かせます</div><div>何もない所を動かすと、部屋が回ります。</div><button id="ro">選んだ家具を90度回す</button><button id="re">最初に戻す</button></div>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+const r=new THREE.WebGLRenderer({antialias:true});r.setPixelRatio(Math.min(devicePixelRatio,2));r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;r.toneMapping=THREE.ACESFilmicToneMapping;document.body.prepend(r.domElement);
+const s=new THREE.Scene();s.background=new THREE.Color('#eef0ec');
+const c=new THREE.PerspectiveCamera(40,1,.1,60);c.position.set(4.4,5.2,5.4);
+const o=new OrbitControls(c,r.domElement);o.target.set(0,.4,0);o.enableDamping=true;o.enablePan=false;o.minDistance=4;o.maxDistance=14;o.maxPolarAngle=1.4;
+s.add(new THREE.HemisphereLight('#ffffff','#b9a78c',1.7));const k=new THREE.DirectionalLight('#fff3df',2.4);k.position.set(3,6,4);k.castShadow=true;k.shadow.mapSize.set(2048,2048);for(const e of ['left','bottom'])k.shadow.camera[e]=-4;for(const e of ['right','top'])k.shadow.camera[e]=4;s.add(k);
+const W=3.64,D=2.73,H=2.4; // 6畳（m）
+const M=(q,ro=.8)=>new THREE.MeshStandardMaterial({color:q,roughness:ro});
+const bx=(w,h,d,m,x,y,z,p)=>{const e=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);e.position.set(x,y,z);e.castShadow=e.receiveShadow=true;p.add(e);return e};
+// 床と壁（奥と左だけ）
+const cv=document.createElement('canvas');cv.width=512;cv.height=512;const x=cv.getContext('2d');for(let i=0;i<8;i++){x.fillStyle=['#c79a68','#bf9160','#cda172','#c4965f'][i%4];x.fillRect(0,i*64,512,64);x.fillStyle='rgba(80,50,20,.35)';x.fillRect(0,i*64,512,2);x.fillRect((i*173)%512,i*64,2,64)}const ft=new THREE.CanvasTexture(cv);ft.colorSpace=THREE.SRGBColorSpace;ft.wrapS=ft.wrapT=THREE.RepeatWrapping;ft.repeat.set(2,3);
+bx(W,.08,D,new THREE.MeshStandardMaterial({map:ft,roughness:.6}),0,-.04,0,s);
+const wl=M('#f7f4ec',.95);
+bx(W+.1,.9,.08,wl,0,.45,-D/2-.04,s);bx(W+.1,.4,.08,wl,0,H-.2,-D/2-.04,s);bx((W-1.7)/2+.05,1.1,.08,wl,-(1.7+(W-1.7)/2)/2-.025,1.45,-D/2-.04,s);bx((W-1.7)/2+.05,1.1,.08,wl,(1.7+(W-1.7)/2)/2+.025,1.45,-D/2-.04,s);
+bx(.08,H,D+.08,wl,-W/2-.04,H/2,-.04,s);
+const gl=new THREE.Mesh(new THREE.PlaneGeometry(1.7,1.1),new THREE.MeshBasicMaterial({color:'#cfe9f7'}));gl.position.set(0,1.45,-D/2-.05);s.add(gl);bx(.04,1.1,.05,M('#ffffff'),0,1.45,-D/2-.02,s);
+// 家具
+const F=[];const furn=(n,w,d,x0,z0,ry,f)=>{const g=new THREE.Group();g.position.set(x0,0,z0);g.rotation.y=ry;f(g);g.userData={n,w,d,x0,z0,ry};s.add(g);F.push(g)};
+furn('ベッド',.97,1.95,W/2-.5,-D/2+1.0,0,g=>{bx(.97,.25,1.95,M('#8c6844'),0,.15,0,g);bx(.93,.2,1.9,M('#f3f1ec'),0,.37,0,g);bx(.95,.1,1.25,M('#6f8fae'),0,.49,.32,g);bx(.6,.12,.34,M('#ffffff'),0,.52,-.72,g);bx(.97,.8,.05,M('#7a5a3a'),0,.4,-.98,g)});
+furn('机',1.1,.6,-W/2+.6,-D/2+.32,0,g=>{bx(1.1,.04,.6,M('#b98a5a'),0,.72,0,g);for(const a of [-.5,.5])for(const b of [-.25,.25])bx(.04,.7,.04,M('#3d3d3f'),a,.35,b,g);bx(.5,.3,.03,M('#23262b',.3),0,1.0,-.14,g);bx(.05,.12,.05,M('#23262b'),0,.8,-.14,g);bx(.4,.02,.14,M('#d9dce0'),0,.75,.1,g)});
+furn('いす',.45,.45,-W/2+.6,-D/2+.95,Math.PI,g=>{bx(.43,.05,.43,M('#d9794a'),0,.44,0,g);bx(.43,.45,.04,M('#d9794a'),0,.72,-.2,g);for(const a of [-.18,.18])for(const b of [-.18,.18])bx(.03,.42,.03,M('#4a4a4c'),a,.21,b,g)});
+furn('本だな',.8,.3,-W/2+.17,.75,Math.PI/2,g=>{const m=M('#a97b4e');bx(.8,1.5,.02,m,0,.75,-.14,g);for(const a of [-.39,.39])bx(.02,1.5,.3,m,a,.75,0,g);for(let i=0;i<5;i++)bx(.78,.02,.3,m,0,.02+i*.37,0,g);const q=['#c0453b','#3f6f9f','#e0b04a','#5b8a5a','#8a6fa8','#e7e2d6'];for(let i=0;i<4;i++){let a=-.36;while(a<.28){const w=.03+Math.random()*.03,h=.2+Math.random()*.1;bx(w,h,.2,M(q[Math.floor(Math.random()*6)]),a+w/2,.03+i*.37+h/2,.02,g);a+=w+.004}}});
+furn('丸テーブル',.6,.6,.1,.55,0,g=>{const t=new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,.03,48),M('#d8b88a'));t.position.y=.38;t.castShadow=t.receiveShadow=true;g.add(t);const p=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,.37,16),M('#5b5b5e'));p.position.y=.19;p.castShadow=true;g.add(p);const b=new THREE.Mesh(new THREE.CylinderGeometry(.18,.2,.02,32),M('#5b5b5e'));b.position.y=.01;g.add(b)});
+// 動かす
+const half=g=>{const q=Math.abs(Math.round(Math.sin(g.rotation.y)))===1;return q?[g.userData.d/2,g.userData.w/2]:[g.userData.w/2,g.userData.d/2]};
+const clampIn=g=>{const [a,b]=half(g);g.position.x=THREE.MathUtils.clamp(g.position.x,-W/2+a,W/2-a);g.position.z=THREE.MathUtils.clamp(g.position.z,-D/2+b,D/2-b)};
+const hit=()=>{for(const g of F){const [a,b]=half(g);const bad=F.some(h=>{if(h===g)return false;const [e,f]=half(h);return Math.abs(h.position.x-g.position.x)<a+e-.01&&Math.abs(h.position.z-g.position.z)<b+f-.01});g.traverse(m=>{if(m.isMesh){m.material.emissive.set(bad?'#a01010':'#000000');m.material.emissiveIntensity=bad?.6:0}})}};
+const rc=new THREE.Raycaster(),pt=new THREE.Vector2(),pl=new THREE.Plane(new THREE.Vector3(0,1,0),0),v=new THREE.Vector3(),off=new THREE.Vector3();let sel=null,drag=false;const m=document.getElementById('m');
+const ray=e=>{pt.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);rc.setFromCamera(pt,c)};
+const el=r.domElement;
+el.addEventListener('pointerdown',e=>{ray(e);const h=rc.intersectObjects(F,true)[0];if(!h)return;let g=h.object;while(!F.includes(g))g=g.parent;sel=g;drag=true;o.enabled=false;rc.ray.intersectPlane(pl,v);off.copy(g.position).sub(v);say()});
+el.addEventListener('pointermove',e=>{if(!drag)return;ray(e);if(rc.ray.intersectPlane(pl,v)){sel.position.x=v.x+off.x;sel.position.z=v.z+off.z;clampIn(sel);hit();say()}});
+addEventListener('pointerup',()=>{drag=false;o.enabled=true});
+const say=()=>{const [a,b]=half(sel);m.textContent=sel.userData.n+'　左の壁まで'+Math.round((sel.position.x-a+W/2)*100)+'cm、窓の壁まで'+Math.round((sel.position.z-b+D/2)*100)+'cm'};
+document.getElementById('ro').onclick=()=>{if(!sel){m.textContent='先に、家具を1つ押してください';return}sel.rotation.y+=Math.PI/2;clampIn(sel);hit();say()};
+document.getElementById('re').onclick=()=>{for(const g of F){g.position.set(g.userData.x0,0,g.userData.z0);g.rotation.y=g.userData.ry}hit();m.textContent='最初の配置に戻しました'};
+hit();
+function fit(){const w=innerWidth,h=innerHeight;r.setSize(w,h);c.aspect=w/h;c.fov=w<h?56:40;c.updateProjectionMatrix()}addEventListener('resize',fit);fit();
+r.setAnimationLoop(()=>{o.update();r.render(s,c)});
+</script>
+</body>
+</html>

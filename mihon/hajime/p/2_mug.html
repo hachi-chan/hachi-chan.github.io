@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>コーヒーの入ったマグカップ</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#d9cfc2}canvas{display:block;touch-action:none}#t{position:fixed;left:0;right:0;bottom:18px;text-align:center;font:14px sans-serif;color:#5b4c3c}</style>
+<script type="importmap">{"imports":{"three":"../lib/three.module.min.js","three/addons/":"../lib/jsm/"}}</script>
+</head>
+<body>
+<div id="t">指で回せます</div>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+const r=new THREE.WebGLRenderer({antialias:true});r.setPixelRatio(Math.min(devicePixelRatio,2));r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;r.toneMapping=THREE.ACESFilmicToneMapping;document.body.appendChild(r.domElement);
+const s=new THREE.Scene();s.background=new THREE.Color('#d9cfc2');
+const c=new THREE.PerspectiveCamera(35,1,.1,60);c.position.set(2.4,3.2,5.2);
+const o=new OrbitControls(c,r.domElement);o.target.set(0,.95,0);o.enableDamping=true;o.enablePan=false;o.minDistance=3.5;o.maxDistance=10;o.maxPolarAngle=1.5;
+s.add(new THREE.HemisphereLight('#ffffff','#a98c6f',1.4));
+const k=new THREE.DirectionalLight('#fff3e0',3);k.position.set(-3,6,3);k.castShadow=true;k.shadow.mapSize.set(2048,2048);k.shadow.radius=5;s.add(k);
+// 机
+const tb=new THREE.Mesh(new THREE.CylinderGeometry(4.6,4.6,.2,96),new THREE.MeshStandardMaterial({color:'#8a5a36',roughness:.7}));tb.position.y=-.1;tb.receiveShadow=true;s.add(tb);
+const M=new THREE.MeshPhysicalMaterial({color:'#f4f1ea',roughness:.35,clearcoat:.5,clearcoatRoughness:.2,side:THREE.DoubleSide});
+// 本体
+const pts=[[0,.04],[.72,.04],[.8,.08],[.84,.18],[.88,1.0],[.9,1.86],[.885,1.92],[.85,1.93],[.82,1.9],[.8,1.0],[.76,.26],[.7,.18],[0,.16]].map(a=>new THREE.Vector2(...a));
+const mug=new THREE.Mesh(new THREE.LatheGeometry(pts,96),M);mug.castShadow=mug.receiveShadow=true;s.add(mug);
+// 取っ手
+const hc=new THREE.CatmullRomCurve3([[.86,1.5,0],[1.18,1.56,0],[1.42,1.3,0],[1.44,.95,0],[1.22,.62,0],[.85,.52,0]].map(a=>new THREE.Vector3(...a)));
+const h=new THREE.Mesh(new THREE.TubeGeometry(hc,60,.11,18),M);h.castShadow=h.receiveShadow=true;s.add(h);
+// コーヒー
+const cf=new THREE.Mesh(new THREE.CircleGeometry(.815,80),new THREE.MeshPhysicalMaterial({color:'#2a1409',roughness:.12,clearcoat:1}));cf.rotation.x=-Math.PI/2;cf.position.y=1.62;s.add(cf);
+const ring=new THREE.Mesh(new THREE.TorusGeometry(.795,.018,10,90),new THREE.MeshStandardMaterial({color:'#9a6236',roughness:.5}));ring.rotation.x=Math.PI/2;ring.position.y=1.623;s.add(ring);
+// 湯気
+const cn=document.createElement('canvas');cn.width=cn.height=128;const x=cn.getContext('2d');const gr=x.createRadialGradient(64,64,4,64,64,62);gr.addColorStop(0,'rgba(255,255,255,.55)');gr.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=gr;x.fillRect(0,0,128,128);const tx=new THREE.CanvasTexture(cn);
+const st=[];for(let i=0;i<14;i++){const p=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,transparent:true,depthWrite:false,opacity:0}));p.userData={o:i/14,a:Math.random()*6.28};s.add(p);st.push(p)}
+function fit(){const w=innerWidth,hh=innerHeight;r.setSize(w,hh);c.aspect=w/hh;c.fov=w<hh?48:35;c.updateProjectionMatrix()}addEventListener('resize',fit);fit();
+r.setAnimationLoop(t=>{for(const p of st){const q=(t/5200+p.userData.o)%1;p.position.set(.28*Math.sin(p.userData.a+q*4),1.66+q*1.7,.22*Math.cos(p.userData.a*1.7+q*3));const z=.35+q*.75;p.scale.set(z,z,1);p.material.opacity=.5*Math.sin(Math.PI*q)}o.update();r.render(s,c)});
+</script>
+</body>
+</html>

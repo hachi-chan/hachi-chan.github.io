@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AIに最初に頼む3D、8つの見本</title>
+<meta name="description" content="同じ短い文で、AIに3Dを8つ頼んだ結果です。指で回せます。AIが書いたコードを貼ると動く箱もあります。">
+<meta property="og:title" content="AIに最初に頼む3D、8つの見本">
+<meta property="og:description" content="りんごは変になり、柴犬はうまくいった。8つとも指で回せます。">
+<meta property="og:image" content="https://hachi-chan.github.io/mihon/hajime/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f2ea;color:#26221c;font:16px/1.75 "Hiragino Sans","Noto Sans JP",sans-serif}
+main{max-width:760px;margin:0 auto;padding:26px 16px 60px}
+h1{font-size:26px;line-height:1.4;margin:0 0 8px}
+h2{font-size:21px;line-height:1.45;margin:44px 0 8px}
+p{margin:0 0 14px}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
+.c{background:#fff;border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.c>button{border:0;padding:0;background:none;display:block;width:100%;cursor:pointer;position:relative}
+.c img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover}
+.c>button span{position:absolute;right:8px;bottom:8px;background:rgba(255,255,255,.94);border-radius:99px;padding:3px 11px;font-size:13px;font-weight:700;color:#0f6fc0}
+.b{padding:10px 12px 13px;display:flex;flex-direction:column;flex:1}
+.b h3{margin:0;font-size:17px}
+.v{font-size:13.5px;line-height:1.55;margin:2px 0 10px;color:#5c554a;flex:1}
+.v b{color:#26221c}
+.s{font:inherit;font-size:14px;font-weight:700;border:1.5px solid #cfc6b5;background:#fff;border-radius:10px;padding:8px 6px;color:#26221c;cursor:pointer}
+textarea{width:100%;height:150px;border:1.5px solid #cfc6b5;border-radius:12px;padding:12px;font:13px/1.5 ui-monospace,monospace;background:#fff;color:#26221c;resize:vertical}
+.r{display:flex;gap:10px;margin-top:10px}
+.go{flex:1;font:inherit;font-weight:700;border:0;border-radius:12px;padding:13px;background:#dc3a12;color:#fff;cursor:pointer}
+.no{font:inherit;border:1.5px solid #cfc6b5;border-radius:12px;padding:12px 16px;background:#fff;color:#26221c;cursor:pointer}
+.n{font-size:13.5px;color:#5c554a}
+#m{min-height:1.7em;font-size:14px;font-weight:700;color:#dc3a12;margin:8px 0 0}
+#f{position:fixed;inset:0;background:#26221c;display:none;flex-direction:column;z-index:9}
+#f.on{display:flex}
+#h{display:flex;align-items:center;gap:10px;padding:8px 10px 8px 16px;color:#fff;font-weight:700}
+#h span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#h button{font:inherit;border:0;border-radius:10px;background:#fff;color:#26221c;padding:8px 16px;cursor:pointer}
+#f iframe{flex:1;width:100%;border:0;background:#fff}
+button:focus-visible,textarea:focus-visible{outline:3px solid #0f6fc0;outline-offset:2px}
+@media(min-width:680px){.g{grid-template-columns:repeat(4,1fr)}h1{font-size:32px}}
+</style>
+</head>
+<body>
+<main>
+<h1>最初に頼むなら、どれ？</h1>
+<p>同じ短い文で、Claudeに1つずつ頼んだ物です。直しは頼んでいません。絵を押すと、指で回せます。</p>
+<div class="g" id="g"></div>
+
+<h2 id="hako">コードを貼ると、ここで動く</h2>
+<p>AIの答えが、絵ではなくコード（英語と記号の長い文）で出たら、全部写して、ここに貼ってください。</p>
+<textarea id="t" aria-label="AIが書いたコード" placeholder="&lt;!DOCTYPE html&gt; から &lt;/html&gt; まで" spellcheck="false" autocapitalize="off" autocorrect="off"></textarea>
+<div class="r"><button class="go" id="go">動かす</button><button class="no" id="no">消す</button></div>
+<p id="m" role="status"></p>
+<p class="n">貼ったコードは、この画面の中だけで動きます。このページは、どこにも送りません。コードが、部品を外へ読みに行くことはあります。自分でAIに頼んだコードだけを貼ってください。</p>
+</main>
+<div id="f" role="dialog" aria-modal="true" aria-label="見本"><div id="h"><span id="hn"></span><button id="x">とじる</button></div></div>
+<script>
+const Z='指で回せるように。スマホで見る。ファイル1つで動くように。';
+const D=[
+['3_shiba','柴犬','<b>うまくいった。</b>胴に段があるけれど、おもちゃとしてかわいい。','柴犬を3Dで作って。'],
+['5_tsuki','月の満ち欠け','<b>うまくいった。</b>下のつまみで日にちを動かすと、見える形が変わる。','月の満ち欠けが分かる模型を3Dで作って。'],
+['7_heya','6畳の部屋','<b>うまくいった。</b>家具を指で動かせる。ぶつかると赤くなる。','6畳の部屋を3Dで作って。家具を指で動かして、配置を試せるように。'],
+['8_kiru','切れる立方体','<b>うまくいった。</b>切る場所とかたむきを変えると、切り口の名前が出る。','サイコロみたいな立方体を3Dで作って。好きな所で切って、切り口が見えるように。'],
+['6_haguruma','時計の歯車','<b>見た目だけ合格。</b>歯の数を数えると、短い針の歯車が合っていない。','動く時計の中の歯車を3Dで作って。かみ合って回るように。'],
+['2_mug','マグカップ','<b>おしい。</b>表面に、木目のような波もようが出た。','コーヒーの入ったマグカップを3Dで作って。'],
+['4_te','人の手','<b>変になった。</b>指が棒で、親指のつけ根に玉がある。','人の手を3Dで作って。'],
+['1_ringo','りんご','<b>変になった。</b>平たくて、まん中に溝がある。','りんごを3Dで作って。']];
+const $=i=>document.getElementById(i),f=$('f');
+D.forEach((d,i)=>{const e=document.createElement('div');e.className='c';e.innerHTML='<button aria-label="'+d[1]+'を指で回す"><img src="e/'+d[0]+'.jpg" alt="'+d[1]+'" loading="lazy" width="390" height="390"><span>回す</span></button><div class="b"><h3>'+d[1]+'</h3><p class="v">'+d[2]+'</p><button class="s">頼んだ文を写す</button></div>';
+ e.querySelector('button').onclick=()=>show(d[1],{src:'p/'+d[0]+'.html'});
+ e.querySelector('.s').onclick=async v=>{const b=v.currentTarget,t=d[3]+Z;let ok=true;try{await navigator.clipboard.writeText(t)}catch(_){const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();ok=document.execCommand('copy');a.remove()}b.textContent=ok?'写しました':t;setTimeout(()=>b.textContent='頼んだ文を写す',ok?1600:9000)};
+ $('g').append(e)});
+let back;
+function show(n,o){back=document.activeElement;f.querySelector('iframe')?.remove();const i=document.createElement('iframe');i.title=n;if(o.code){i.setAttribute('sandbox','allow-scripts');i.srcdoc=o.code}else i.src=o.src;f.append(i);$('hn').textContent=n;f.classList.add('on');document.body.style.overflow='hidden';$('x').focus()}
+function hide(){f.classList.remove('on');f.querySelector('iframe')?.remove();document.body.style.overflow='';back?.focus()}
+$('x').onclick=hide;addEventListener('keydown',e=>{if(e.key==='Escape')hide()});
+$('go').onclick=()=>{const s=$('t').value;let a=s.search(/<!doctype|<html/i);const z=s.toLowerCase().lastIndexOf('</html>');
+ if(!s.trim()){$('m').textContent='先に、コードを貼ってください。';return}
+ if(a<0&&!/<script|<canvas|<svg|<body/i.test(s)){$('m').textContent='コードが見つかりません。<!DOCTYPE html> で始まる所から写してください。';return}
+ if(a>=0&&z<0){$('m').textContent='終わりの </html> がありません。答えが途中で切れているかもしれません。「続きを書いて」と頼んでください。';return}
+ $('m').textContent='';show('貼ったコード',{code:s.slice(Math.max(0,a),z<0?undefined:z+7)})};
+$('no').onclick=()=>{$('t').value='';$('m').textContent='';$('t').focus()};
+const q=D[['3','5','7','8','6','2','4','1'].indexOf(location.hash.slice(1))];if(q)show(q[1],{src:'p/'+q[0]+'.html'});
+</script>
+</body>
+</html>
