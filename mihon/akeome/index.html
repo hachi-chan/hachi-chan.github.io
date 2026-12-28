@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>鏡もちの町の、あけおめの絵</title>
+<meta name="description" content="鏡もちの上に町がある絵に、ひとことと名前を入れて、保存できます。町のどこかに、ひつじが1匹います。">
+<meta name="theme-color" content="#0a0d18">
+<meta property="og:type" content="website">
+<meta property="og:title" content="鏡もちの町の、あけおめの絵">
+<meta property="og:description" content="ひとことと名前を入れて、保存できます。町のどこかに、ひつじが1匹います。">
+<meta property="og:image" content="https://hachi-chan.github.io/mihon/akeome/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://hachi-chan.github.io/mihon/akeome/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yuji+Syuku&display=swap">
+<style>
+*{box-sizing:border-box}
+html{background:#0a0d18;color:#f6efe4;-webkit-text-size-adjust:100%}
+body{margin:0;font:16px/1.75 "Hiragino Sans","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif}
+main{max-width:920px;margin:0 auto;padding:20px 16px 48px;display:grid;gap:20px}
+h1{font-size:clamp(20px,5.6vw,28px);line-height:1.4;margin:0}
+#e{display:block;width:100%;height:auto;border-radius:8px;background:#141a2c;-webkit-touch-callout:default;user-select:auto}
+label{display:block;font-weight:700;margin:0 0 6px}
+input[type=text]{width:100%;font:inherit;font-size:17px;color:#16110c;background:#fffaf1;border:0;border-radius:6px;padding:11px 12px;margin:0 0 10px}
+.erabu{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}
+.erabu button{font:inherit;font-size:15px;color:inherit;background:none;border:1.5px solid #a79f92;border-radius:22px;min-height:44px;padding:6px 14px;cursor:pointer}
+.erabu button[aria-pressed=true]{background:#f6efe4;color:#16110c;border-color:#f6efe4;font-weight:700}
+.ue{display:flex;align-items:center;gap:10px;min-height:44px;margin:0 0 16px;font-weight:400;cursor:pointer}.ue input{width:22px;height:22px;margin:0;accent-color:#ff8a2a;flex:none}
+.oku{font:inherit;font-size:18px;font-weight:800;width:100%;min-height:56px;border:0;border-radius:8px;background:#ff8a2a;color:#1c0f03;cursor:pointer}
+:focus-visible{outline:3px solid #ffd27a;outline-offset:3px}
+.chi{color:#c9c0b3;font-size:14px;line-height:1.75;margin:14px 0 0}
+#hen{min-height:1.75em;margin:10px 0 0;font-weight:700}
+details{margin:18px 0 0}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;text-decoration:underline;text-underline-offset:4px}details img{display:block;width:100%;height:auto;border-radius:8px}
+@media(min-width:760px){main{grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:20px 40px;align-items:start}h1{grid-column:1/-1}.e{position:sticky;top:16px}}
+</style>
+<main>
+<h1>鏡もちの町の、あけおめの絵</h1>
+<div class="e"><img id="e" alt="鏡もちの上に小さな町があり、てっぺんのだいだいの前に鳥居が立つ、夜の絵"></div>
+<div>
+<div class="erabu" id="k" role="group" aria-label="絵の形"><button type="button" data-k="s">四角（トークに）</button><button type="button" data-k="t">縦長（ストーリーに）</button></div>
+<label for="t">ひとこと</label><input type="text" id="t" maxlength="24" autocomplete="off">
+<div class="erabu" id="r"></div>
+<label for="n">名前（なくてもよい）</label><input type="text" id="n" maxlength="16" autocomplete="off" placeholder="例: ゆうき より">
+<label class="ue"><input type="checkbox" id="h" checked>「町に、ひつじが1匹います」を入れる</label>
+<button class="oku" id="b">この絵を保存する・送る</button>
+<p id="hen" role="status"></p>
+<p class="chi">ボタンがきかない時は、絵を長く押すと保存できます。打った字は、このページの中だけで使います。どこにも送りません。</p>
+<p class="chi">友だちや家族に、自由に送ってください。絵は3DCGで、実在しない町です。</p>
+<details><summary>ひつじは、どこ？（答え）</summary><img src="kotae.jpg" alt="小さな家の屋根の上に、ひつじが1匹立っている" loading="lazy"></details>
+</div>
+</main>
+<script>
+const $=i=>document.getElementById(i),cv=document.createElement('canvas'),c=cv.getContext('2d');
+const E=['あけまして おめでとう','今年も よろしく','よいお年を','ことしも あそぼう'];
+const F='"Yuji Syuku","Hiragino Mincho ProN","Yu Mincho",serif';
+// 形ごとの、絵と字の場所
+const K={s:{f:'machi_s.jpg',w:1080,h:1080,n:[46,858],i:[38,914],i1:884},t:{f:'machi_t.jpg',w:1080,h:1920,n:[62,1634],i:[46,1710],i1:1664}};
+let ka='s',url='',ban=0,blob=null;
+E.forEach(x=>{const b=document.createElement('button');b.type='button';b.textContent=x.replace(' ','');b.onclick=()=>{$('t').value=x;kaku()};b.dataset.x=x;$('r').append(b)});
+document.querySelectorAll('#k button').forEach(b=>b.onclick=()=>{ka=b.dataset.k;kaku()});
+const e2=k=>k.im||(k.im=new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=k.f}));
+function futatsu(s){const p=s.split(/[ 　]+/);if(p.length>1){const k=Math.ceil(p.length/2);return[p.slice(0,k).join(' '),p.slice(k).join(' ')]}if([...s].length<=6)return[s];const a=[...s],k=Math.ceil(a.length/2);return[a.slice(0,k).join(''),a.slice(k).join('')]}
+const haba=(t,z)=>{c.font=z+'px '+F;return c.measureText(t).width};
+async function kaku(){const me=++ban,k=K[ka],t=$('t').value.trim(),n=$('n').value.trim(),iri=$('h').checked;
+ document.querySelectorAll('#r button').forEach(q=>q.setAttribute('aria-pressed',String(q.dataset.x==t)));
+ document.querySelectorAll('#k button').forEach(q=>q.setAttribute('aria-pressed',String(q.dataset.k==ka)));
+ let im;try{[im]=await Promise.all([e2(k),document.fonts.load('100px "Yuji Syuku"',t+n+'町に、ひつじが1匹います')])}catch(x){}
+ if(me!=ban)return;if(!im){k.im=null;$('hen').textContent='絵を読みこめませんでした。もう一度開いてください。';return}
+ cv.width=k.w;cv.height=k.h;c.drawImage(im,0,0,k.w,k.h);c.textAlign='center';c.textBaseline='alphabetic';
+ // 上の空: ひとこと
+ c.fillStyle='#fff3dd';c.shadowColor='rgba(0,0,0,.55)';c.shadowBlur=18;
+ if(t){let G=ka=='s'?[t.replace(/[ 　]+/g,[...t].length>11?' ':'')]:futatsu(t),z=ka=='s'?92:148;
+  if(ka=='s'&&haba(G[0],70)>900){G=futatsu(t);z=72}
+  while(Math.max(...G.map(q=>haba(q,z)))>(ka=='s'?900:930)&&z>34)z-=2;
+  c.font=z+'px '+F;const y0=ka=='s'?(G.length>1?84:136):(G.length>1?196:262);G.forEach((q,i)=>c.fillText(q,k.w/2,y0+i*z*1.16))}
+ c.shadowBlur=0;
+ // もちの上: 名前と、ひつじ
+ if(n){let z=k.n[0];while(haba(n,z)>780&&z>26)z-=2;c.font=z+'px '+F;c.fillStyle='#43352d';c.fillText(n,k.w/2,k.n[1])}
+ if(iri){c.font=k.i[0]+'px '+F;c.fillStyle='#57463c';c.fillText('町に、ひつじが1匹います',k.w/2,n?k.i[1]:k.i1)}
+ const b=await new Promise(r=>cv.toBlob(r,'image/jpeg',.92));if(me!=ban)return;if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(blob=b);$('e').src=url}
+$('b').onclick=async()=>{if(!blob)return;const f=new File([blob],'akeome2027.jpg',{type:'image/jpeg'});
+ if(navigator.canShare&&navigator.canShare({files:[f]})&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({files:[f]});return}catch(e){if(e.name=='AbortError')return}}
+ const a=document.createElement('a');a.href=url;a.download='akeome2027.jpg';document.body.append(a);a.click();a.remove();$('hen').textContent='保存しました（akeome2027.jpg）。'};
+let T;for(const i of ['t','n'])$(i).oninput=()=>{clearTimeout(T);T=setTimeout(kaku,180)};$('h').onchange=kaku;
+$('t').value=E[0];kaku();
+</script>

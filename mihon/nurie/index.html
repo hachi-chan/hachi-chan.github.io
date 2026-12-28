@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>お正月の塗り絵</title>
+<meta name="description" content="お正月の塗り絵が2枚。スマホで色を選んで押すだけ。塗り終わったら影をつけると、3Dになります。A4で刷れるPDFもあります。">
+<meta name="theme-color" content="#eceae5">
+<meta property="og:type" content="website">
+<meta property="og:title" content="お正月の塗り絵（鏡もちの町と、宝船）">
+<meta property="og:description" content="スマホで塗って、影をつけると、3Dになります。A4で刷れるPDFもあります。">
+<meta property="og:image" content="https://hachi-chan.github.io/mihon/nurie/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://hachi-chan.github.io/mihon/nurie/">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+*{box-sizing:border-box}
+html{background:#eceae5;color:#26221f;-webkit-text-size-adjust:100%}
+body{margin:0;font:16px/1.6 "Hiragino Sans","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif}
+main{max-width:1180px;margin:0 auto;padding:0 0 40px}
+#ue{padding:10px 14px}
+h1{font-size:18px;line-height:1.4;margin:0 0 8px}
+#mai{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#mai button{grid-template-columns:auto 1fr;gap:8px;padding:5px;justify-items:start;text-align:left;font-size:15px;min-height:52px}
+#mai img{width:62px;height:44px;border-radius:4px;background:#fff;display:block}
+#mai small{display:block;font-weight:400;font-size:13px}
+#mai [aria-pressed=true]{background:#26221f;color:#fff}
+#waku{position:relative;background:#fff}
+#hako{overflow:auto;-webkit-overflow-scrolling:touch;max-height:62vh}
+#naka{position:relative;width:100%}
+#naka canvas{display:block;width:100%;height:auto;cursor:crosshair}
+#sen{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;mix-blend-mode:multiply}
+#zoom{position:absolute;right:8px;bottom:8px;display:flex;gap:6px}
+#zoom button{width:44px;min-height:44px;padding:0;font-size:22px;border-radius:50%;background:rgba(255,255,255,.94);box-shadow:0 1px 5px rgba(0,0,0,.3);border:0}
+.dai{padding:12px 14px 0;display:grid;gap:12px}
+#iro{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px}
+#iro>*{position:relative;display:block;width:100%;aspect-ratio:1;min-height:0;border:1px solid rgba(0,0,0,.22);border-radius:50%;padding:0;cursor:pointer}
+#iro>[aria-pressed=true],#iro label.on{outline:3px solid #26221f;outline-offset:2px}
+#iro label{background:conic-gradient(#e33,#fb3,#4b5,#3bd,#54d,#d4a,#e33);overflow:hidden}
+#iro label input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.gyou{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+button,.pdf{font:inherit;font-weight:700;min-height:48px;border:1px solid #26221f;border-radius:8px;background:#fff;color:#26221f;cursor:pointer;padding:4px 6px;text-decoration:none;display:grid;place-items:center;text-align:center;line-height:1.3;word-break:keep-all}
+.gyou [aria-pressed=true]{background:#26221f;color:#fff}
+#kage{grid-column:span 2;background:#c8321f;border-color:#c8321f;color:#fff;font-size:18px}
+button:focus-visible,.pdf:focus-visible,label:focus-within{outline:3px solid #2a6fc9;outline-offset:3px}
+#msg{min-height:1.6em;margin:0;font-weight:700}
+.chi{margin:0;font-size:14px;color:#5c554e}
+@media(min-width:900px){main{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:0 24px;padding:0 20px 40px}#ue{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:24px;padding:16px 0 12px}h1{font-size:24px;margin:0}#mai{width:420px}#hako{max-height:80vh}.dai{padding:0;align-content:start}}
+</style>
+<main>
+<div id="ue"><h1>お正月の塗り絵</h1><div id="mai" role="group" aria-label="絵をえらぶ"><button type="button" data-m="kagami"><img src="kagami/chi.png" width="96" height="68" alt=""><span>鏡もちの町<small>細かい</small></span></button><button type="button" data-m="fune"><img src="fune/chi.png" width="96" height="68" alt=""><span>宝船<small>かんたん</small></span></button></div></div>
+<div id="waku"><div id="hako"><div id="naka"><canvas id="cv" width="1754" height="1240" role="img" aria-label="塗り絵の線画。押した所に色がつく"></canvas><img id="sen" width="3508" height="2480" alt=""></div></div>
+<div id="zoom"><button type="button" id="hiku" aria-label="小さくする">−</button><button type="button" id="yoru" aria-label="大きくする">＋</button></div></div>
+<div class="dai">
+<div id="iro" role="group" aria-label="色"></div>
+<p id="msg" role="status">色を選んで、絵を押してください。</p>
+<div class="gyou"><button type="button" id="mt" aria-pressed="true">まとめて塗る</button><button type="button" id="ht" aria-pressed="false">1つずつ塗る</button><button type="button" id="modosu">1つもどす</button></div>
+<div class="gyou"><button type="button" id="kage">影をつける</button><button type="button" id="omakase">おまかせ</button></div>
+<div class="gyou"><button type="button" id="hozon">保存する</button><a class="pdf" id="pdf" href="kagami/nurie_a4.pdf">A4で刷る<br>（PDF）</a><button type="button" id="hajime">はじめから</button></div>
+<p class="chi">右下の＋で大きくなります。塗った絵は、この端末の中だけに残ります。友だちや家族と、自由に使ってください。</p>
+</div>
+</main>
+<script>
+{const $=i=>document.getElementById(i),cv=$('cv'),cx=cv.getContext('2d'),W=1754,H=1240,N=W*H;let MAI='kagami',ban=0;const KEY=()=>'nurie-'+MAI+'-1';
+const IRO=[['赤','#d8402f'],['だいだい','#f58d1e'],['山吹','#ffc940'],['クリーム','#fff0c4'],['若草','#a9cf5a'],['松葉','#2f7a4c'],['空色','#8ecdea'],['青','#3b78c2'],['紺','#1d3566'],['桃','#f6a3b6'],['すみれ','#8a62b0'],['えび茶','#8c3b32'],['きつね色','#c98f52'],['うす茶','#ecd2a8'],['灰','#a3a6ab'],['黒','#33302f'],['白','#ffffff']];
+let R,hy,iro,S,pal,f=0,te=-1,z=1,matome=true,ima=IRO[0][1],moto=[],ugoki=0;
+const im=cx.createImageData(W,H),d=im.data; for(let i=3;i<N*4;i+=4)d[i]=255;
+const hex=h=>parseInt(h.slice(1),16),jitto=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function kaku(){const q=Math.round(f*256),p=256-q;for(let i=0,j=0;i<N;i++,j+=4){const c=pal[R[i]];if(q){d[j]=(c>>16)*(p+(q*S[j]>>8))>>8;d[j+1]=(c>>8&255)*(p+(q*S[j+1]>>8))>>8;d[j+2]=(c&255)*(p+(q*S[j+2]>>8))>>8}else{d[j]=c>>16;d[j+1]=c>>8&255;d[j+2]=c&255}}cx.putImageData(im,0,0)}
+const oboe=()=>{try{localStorage.setItem(KEY(),JSON.stringify([...pal]))}catch(e){}};
+function nuru(ids,c){moto.push(ids.map(i=>[i,pal[i]]));if(moto.length>300)moto.shift();ids.forEach(i=>pal[i]=c);kaku();oboe()}
+function kagef(to){cancelAnimationFrame(ugoki);const a=f,t0=performance.now(),T=jitto?1:1100;const g=t=>{const k=Math.min(1,(t-t0)/T),e=k*k*(3-2*k);f=a+(to-a)*e;$('sen').style.opacity=1-f;kaku();if(k<1)ugoki=requestAnimationFrame(g)};ugoki=requestAnimationFrame(g);$('kage').textContent=to?'線にもどす':'影をつける'}
+function zoom(n){n=Math.max(1,Math.min(5,n));const b=$('hako'),x=(b.scrollLeft+b.clientWidth/2)/b.scrollWidth,y=(b.scrollTop+b.clientHeight/2)/b.scrollHeight;z=n;$('naka').style.width=z*100+'%';b.scrollLeft=x*b.scrollWidth-b.clientWidth/2;b.scrollTop=y*b.scrollHeight-b.clientHeight/2}
+IRO.forEach(([n,c],i)=>{const b=document.createElement('button');b.type='button';b.style.background=c;b.setAttribute('aria-label',n);b.setAttribute('aria-pressed',!i);b.onclick=()=>erabu(c,b);$('iro').append(b)});
+const lb=document.createElement('label');lb.title='ほかの色';lb.innerHTML='<input type="color" value="#e86a92" aria-label="ほかの色">';lb.firstChild.oninput=e=>erabu(e.target.value,lb);lb.firstChild.onclick=e=>erabu(e.target.value,lb);$('iro').append(lb);
+function erabu(c,b){ima=c;[...$('iro').children].forEach(x=>{x.tagName=='BUTTON'?x.setAttribute('aria-pressed',x==b):x.classList.toggle('on',x==b)})}
+const mode=m=>{matome=m;$('mt').setAttribute('aria-pressed',m);$('ht').setAttribute('aria-pressed',!m);$('msg').textContent=m?'同じ仲間（屋根、波、木など）を、まとめて塗ります。':'押した所だけを塗ります。細かい所は、＋で大きくして。'};
+$('mt').onclick=()=>mode(true);$('ht').onclick=()=>mode(false);$('yoru').onclick=()=>zoom(z+1);$('hiku').onclick=()=>zoom(z-1);
+cv.onclick=e=>{if(!R)return;const q=cv.getBoundingClientRect(),x=Math.min(W-1,(e.clientX-q.left)/q.width*W|0),y=Math.min(H-1,(e.clientY-q.top)/q.height*H|0),id=R[y*W+x],c=hy.rc[id];nuru(matome?hy.rc.map((k,i)=>k==c?i:-1).filter(i=>i>=0):[id],hex(ima));$('msg').textContent=''};
+$('modosu').onclick=()=>{const m=moto.pop();if(m){m.forEach(([i,c])=>pal[i]=c);kaku();oboe()}};
+$('kage').onclick=()=>kagef(f>.5?0:1);
+$('omakase').onclick=()=>{const t=Object.keys(iro);te=(te+1)%t.length;const c=iro[t[te]].map(hex);moto.push([...pal].map((v,i)=>[i,v]));$('msg').textContent='おまかせ: '+t[te]+'（もう1回押すと、別の色）';const j=hy.cls.map((_,i)=>i).sort((a,b)=>hy.me[b]-hy.me[a]);if(jitto){hy.rc.forEach((k,i)=>pal[i]=c[k]);kaku();oboe();return}let n=0;const my=te;(function g(){if(my!=te)return;for(let q=0;q<2&&n<j.length;q++,n++)hy.rc.forEach((k,i)=>{if(k==j[n])pal[i]=c[k]});kaku();n<j.length?setTimeout(g,45):oboe()})()};
+$('hajime').onclick=()=>{moto.push([...pal].map((v,i)=>[i,v]));pal.fill(0xffffff);te=-1;kagef(0);oboe();$('msg').textContent='白にもどしました。「1つもどす」で、さっきの絵が戻ります。'};
+$('hozon').onclick=async()=>{const m=$('msg');try{const c=document.createElement('canvas');c.width=W*2;c.height=H*2;const x=c.getContext('2d');x.drawImage(cv,0,0,W*2,H*2);x.globalCompositeOperation='multiply';x.globalAlpha=1-f;if(f<1)x.drawImage($('sen'),0,0,W*2,H*2);const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.92)),fl=new File([b],'nurie_'+MAI+'.jpg',{type:'image/jpeg'});
+ if(navigator.canShare&&navigator.canShare({files:[fl]})&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({files:[fl]});return}catch(e){if(e.name=='AbortError')return}}
+ const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='nurie_'+MAI+'.jpg';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5e3);m.textContent='保存しました。'}catch(e){m.textContent='保存できませんでした。画面の写しを撮ってください。'}};
+const yomu=(u,k)=>fetch(u).then(r=>{if(!r.ok)throw u;return r[k]()}),e_=u=>new Promise((r,j)=>{const i=new Image;i.onload=()=>r(i);i.onerror=j;i.src=u});
+async function hiraku(m){const no=++ban,D=m+'/';cancelAnimationFrame(ugoki);delete document.documentElement.dataset.ok;$('msg').textContent='絵を読みこんでいます。';
+ try{const [a,b,c,k,l]=await Promise.all([yomu(D+'hyou.json','json'),yomu(D+'chizu.bin','arrayBuffer'),yomu(D+'iro.json','json'),e_(D+'kage.jpg'),e_(D+'sen.png')]);if(no!=ban)return;
+ MAI=m;hy=a;iro=c;te=-1;f=0;moto=[];R=new Uint16Array(N);const q=new Uint16Array(b);let o=0;for(let i=0;i<q.length;i+=2){R.fill(q[i],o,o+q[i+1]);o+=q[i+1]}
+ hy.me=new Array(hy.cls.length).fill(0);for(let i=0;i<N;i+=7)hy.me[hy.rc[R[i]]]++;
+ const t=document.createElement('canvas');t.width=W;t.height=H;const x=t.getContext('2d',{willReadFrequently:true});x.drawImage(k,0,0,W,H);S=x.getImageData(0,0,W,H).data;pal=new Uint32Array(hy.n).fill(0xffffff);try{const v=JSON.parse(localStorage.getItem(KEY()));if(v&&v.length==hy.n)pal.set(v)}catch(e){}
+ $('sen').src=l.src;$('sen').style.opacity=1;$('kage').textContent='影をつける';$('pdf').href=D+'nurie_a4.pdf';zoom(1);kaku();document.querySelectorAll('#mai button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m==m));$('msg').textContent='色を選んで、絵を押してください。';document.documentElement.dataset.ok=m;
+ }catch(e){if(no==ban)$('msg').textContent='絵を読みこめませんでした。もう一度ひらいてください。'}}
+document.querySelectorAll('#mai button').forEach(b=>b.onclick=()=>{if(b.dataset.m!=MAI||!R){history.replaceState(null,'','#'+b.dataset.m);hiraku(b.dataset.m)}});
+hiraku(location.hash=='#fune'?'fune':'kagami');
+}
+</script>

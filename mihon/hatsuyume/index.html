@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>初夢の夜の、宝船の絵</title>
+<meta name="description" content="枕の下に入れる印刷用と、枕もとに置くスマホの待ち受け用。一富士、二鷹、三なすびと宝船を、1枚に入れた絵です。">
+<meta name="theme-color" content="#3b1d3d">
+<meta property="og:type" content="website">
+<meta property="og:title" content="初夢の夜の、宝船の絵">
+<meta property="og:description" content="枕の下に入れる印刷用と、スマホの待ち受け用。一富士、二鷹、三なすびと宝船を、1枚に入れました。">
+<meta property="og:image" content="https://hachi-chan.github.io/mihon/hatsuyume/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://hachi-chan.github.io/mihon/hatsuyume/">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+*{box-sizing:border-box}
+html{background:#3b1d3d;color:#fbf3ea;-webkit-text-size-adjust:100%}
+body{margin:0;font:16px/1.75 "Hiragino Sans","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif}
+main{max-width:980px;margin:0 auto;padding:20px 16px 56px;display:grid;gap:36px}
+h1{font-size:clamp(20px,5.6vw,28px);line-height:1.4;margin:0}h2{font-size:18px;line-height:1.5;margin:0 0 10px}
+img{display:block;width:100%;height:auto;border-radius:8px;background:#53305a}
+.t{max-width:300px;margin:0 auto}
+button{font:inherit;font-size:17px;font-weight:800;width:100%;min-height:54px;border:0;border-radius:8px;background:#f5ecd9;color:#a92a17;cursor:pointer;margin:14px 0 0}
+:focus-visible{outline:3px solid #ffd9a0;outline-offset:3px}
+p{margin:12px 0 0}.chi{color:#e3d3df;font-size:14px}
+[role=status]{min-height:1.75em;margin:8px 0 0;font-weight:700}
+@media(min-width:800px){main{grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);align-items:start}h1,.owari{grid-column:1/-1}}
+</style>
+<main>
+<h1>初夢の夜の、宝船の絵</h1>
+<section><h2>刷って、枕の下へ</h2>
+<img src="insatsu.jpg" width="1748" height="1240" alt="湖のむこうに、なすの形の富士山。空に鷹。手前に、帆に「宝」と書いた宝船">
+<button type="button" data-f="insatsu.jpg" data-n="takarabune_print.jpg">印刷用を保存する</button><p role="status"></p>
+<p class="chi">写真のL判か、A4を半分に切った紙に。右の歌は、寝る前に唱えます。</p></section>
+<section><h2>枕もとの、待ち受けに</h2>
+<div class="t"><img src="machiuke.jpg" width="1080" height="2340" alt="縦長の絵。上に空、まん中になすの富士山、下に宝船"></div>
+<button type="button" data-f="machiuke.jpg" data-n="takarabune_phone.jpg">待ち受け用を保存する</button><p role="status"></p>
+<p class="chi">スマホは、枕の下に入れないでください。熱がこもります。</p></section>
+<p class="chi owari">ボタンがきかない時は、絵を長く押すと保存できます。友だちや家族に、自由に送ってください。絵は3DCGで、実在しない山と湖です。</p>
+</main>
+<script>
+document.querySelectorAll('button').forEach(b=>b.onclick=async()=>{const s=b.nextElementSibling;s.textContent='';
+ try{const d=await(await fetch(b.dataset.f)).blob(),f=new File([d],b.dataset.n,{type:'image/jpeg'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({files:[f]});return}catch(e){if(e.name=='AbortError')return}}
+  const u=URL.createObjectURL(d),a=document.createElement('a');a.href=u;a.download=b.dataset.n;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5e3);s.textContent='保存しました（'+b.dataset.n+'）。'}
+ catch(e){s.textContent='保存できませんでした。絵を長く押してください。'}});
+</script>
