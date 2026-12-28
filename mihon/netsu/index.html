@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>部屋の熱は、どこから逃げる？ サーモカメラみたいに見る3Dの部屋</title>
+<meta name="description" content="部屋の広さ、窓、暖房を選ぶと、熱が逃げる場所と1か月の電気代が、3Dの部屋で見えるページです。">
+<meta property="og:title" content="部屋の熱は、どこから逃げる？">
+<meta property="og:description" content="部屋の広さ、窓、暖房を選ぶと、熱が逃げる場所と1か月の電気代が、サーモカメラみたいな3Dで見えます。">
+<meta property="og:image" content="https://hachi-chan.github.io/mihon/netsu/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#12101f;color:#f3eee6;font:16px/1.6 "Hiragino Sans","BIZ UDPGothic","Noto Sans JP",sans-serif}
+.w{max-width:640px;margin:0 auto;padding:0 14px}
+h1{font-size:19px;line-height:1.3;margin:0;padding:12px 0 8px}
+h2{font-size:17px;margin:26px 0 8px}
+p{margin:6px 0}
+#v{position:sticky;top:0;z-index:2;height:min(48vh,470px);background:#12101f;overflow:hidden;border-bottom:1px solid #2d2945}
+#v canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block;touch-action:pan-y;cursor:grab}
+#sw{position:absolute;left:10px;top:10px;display:flex;border:1px solid #57507a;border-radius:10px;overflow:hidden;background:#1d1a31}
+#sw button{border:0;border-radius:0;background:none;padding:6px 12px;font-size:14px}
+#sw button[aria-pressed=true]{background:#f08a24;color:#1b1206}
+#sc{position:absolute;right:8px;top:12px;bottom:14px;width:46px;font-size:12px;pointer-events:none}
+#sc i{position:absolute;right:0;top:0;bottom:0;width:10px;border-radius:5px;background:linear-gradient(to top,#07031c,#241079 14%,#7a1390 33%,#cf2a5c 52%,#f2701d 70%,#fcc13a 87%,#fffbe0)}
+#sc b{position:absolute;right:15px;transform:translateY(50%);font-weight:600;white-space:nowrap}
+.lb{position:absolute;left:0;top:0;pointer-events:none;background:rgba(14,12,28,.82);border:1px solid rgba(255,255,255,.35);border-radius:8px;padding:2px 8px;font-size:13px;line-height:1.35;white-space:nowrap}
+.lb b{font-size:15px}
+button,select,input{font:inherit;color:inherit}
+button{font-weight:600;border:1px solid #4a4468;border-radius:10px;background:#211d38;cursor:pointer;padding:8px 10px}
+button[aria-pressed=true]{background:#f08a24;border-color:#f08a24;color:#1b1206}
+button:focus-visible,input:focus-visible{outline:3px solid #7cc4ff;outline-offset:2px}
+#yen{font-size:17px;margin:14px 0 6px}#yen b{font-size:34px;font-variant-numeric:tabular-nums;letter-spacing:.01em}
+#bar{display:flex;height:34px;border-radius:8px;overflow:hidden;gap:2px}
+#bar span{display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:600;overflow:hidden;white-space:nowrap;min-width:0}
+#te{display:grid;gap:7px}
+#te button{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;padding:10px 12px;line-height:1.35}
+#te b{white-space:nowrap;font-variant-numeric:tabular-nums;font-size:17px}
+#te small{display:block;font-weight:400;opacity:.8}
+.g{display:grid;grid-template-columns:84px 1fr;gap:9px 8px;align-items:center}
+.g>span{font-size:14px;opacity:.85}
+.r{display:flex;gap:6px;flex-wrap:wrap}.r button{flex:1 1 auto;padding:8px 8px;font-size:14px;line-height:1.3}
+.s{display:flex;align-items:center;gap:10px}.s input{flex:1;accent-color:#f08a24;min-width:0}.s output{width:56px;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+#me{display:grid;grid-template-columns:auto 1fr 1fr;gap:8px;align-items:center}
+#me input{width:100%;padding:8px;border-radius:9px;border:1px solid #4a4468;background:#1a1730;text-align:right}
+#me label{font-size:14px;opacity:.9}
+table{width:100%;border-collapse:collapse;margin-top:8px}td{padding:7px 4px;border-top:1px solid #332e4d}td:last-child{text-align:right;font-weight:600;white-space:nowrap}td:nth-child(2){text-align:right;white-space:nowrap;font-size:14px}td input{width:66px;padding:5px 6px;margin-right:3px;border-radius:8px;border:1px solid #4a4468;background:#1a1730;text-align:right}
+.n{font-size:13.5px;line-height:1.65;color:#c9c2d6}.n a{color:#9fd0ff}
+footer{padding:20px 0 40px}
+</style>
+</head>
+<body>
+<div class="w"><h1>部屋の熱は、どこから逃げる？</h1></div>
+<div id="v"><div id="sw" role="group" aria-label="見え方"><button id="s1" aria-pressed="true">サーモ</button><button id="s0" aria-pressed="false">ふつう</button></div>
+<div id="sc" aria-hidden="true"><i></i></div></div>
+<main class="w">
+<p id="yen" aria-live="polite"></p>
+<div id="bar" role="img"></div>
+<h2>1つ変えると、1か月でいくら？</h2>
+<div id="te"></div>
+<h2>自分の部屋に合わせる</h2>
+<div class="g" id="g"></div>
+<h2>明細から、増えたわけをさがす</h2>
+<p class="n">円ではなく、日数とkWhを入れてください。増えた分を「何を何時間」に直します。</p>
+<div id="me"><span></span><label>日数</label><label>kWh</label>
+<label for="d0">先月</label><input id="d0" inputmode="numeric" value="30"><input id="k0" aria-label="先月のkWh" inputmode="numeric" value="210">
+<label for="d1">今月</label><input id="d1" inputmode="numeric" value="31"><input id="k1" aria-label="今月のkWh" inputmode="numeric" value="372"></div>
+<p id="mr" aria-live="polite"></p><table id="mt"></table>
+<footer class="n" id="moto"></footer>
+</main>
+<script type="importmap">{"imports":{"three":"../hajime/lib/three.module.min.js"}}</script>
+<script type="module" src="netsu.js"></script>
+</body>
+</html>
