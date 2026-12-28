@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>人の手（粘土みたいにくっつける）</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#e6e0ee}canvas{display:block;touch-action:none}#t{position:fixed;left:0;right:0;bottom:18px;text-align:center;font:14px sans-serif;color:#6b5f7a}</style>
+<script type="importmap">{"imports":{"three":"../lib/three.module.min.js","three/addons/":"../lib/jsm/"}}</script>
+</head>
+<body>
+<div id="t">指で回せます</div>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+const r=new THREE.WebGLRenderer({antialias:true});r.setPixelRatio(Math.min(devicePixelRatio,2));r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;r.toneMapping=THREE.ACESFilmicToneMapping;document.body.appendChild(r.domElement);
+const s=new THREE.Scene();s.background=new THREE.Color('#e6e0ee');
+const c=new THREE.PerspectiveCamera(35,1,.1,60);c.position.set(1.4,1.3,7);
+const o=new OrbitControls(c,r.domElement);o.target.set(-.05,.15,0);o.enableDamping=true;o.enablePan=false;o.minDistance=4;o.maxDistance=12;
+s.add(new THREE.HemisphereLight('#ffffff','#c9a99a',1.35));
+const k=new THREE.DirectionalLight('#fff4ea',2.5);k.position.set(3.5,4.5,4.5);k.castShadow=true;k.shadow.mapSize.set(2048,2048);k.shadow.camera.left=k.shadow.camera.bottom=-3;k.shadow.camera.right=k.shadow.camera.top=3;k.shadow.radius=5;k.shadow.normalBias=.03;s.add(k);
+const f=new THREE.DirectionalLight('#dfe4ff',.7);f.position.set(-4,1,-3);s.add(f);
+
+// 玉と棒: 太さの変わる棒 [始点, 終点, 始めの太さ, 終わりの太さ]
+const cone=(px,py,pz,q)=>{const x=px-q[0],y=py-q[1],z=pz-q[2],bx=q[3],by=q[4],bz=q[5],l2=q[8],rr=q[9],a2=q[10],il=q[11];
+ const Y=x*bx+y*by+z*bz,Z=Y-l2,ux=x*l2-bx*Y,uy=y*l2-by*Y,uz=z*l2-bz*Y,x2=ux*ux+uy*uy+uz*uz,y2=Y*Y*l2,z2=Z*Z*l2,kk=Math.sign(rr)*rr*rr*x2;
+ if(Math.sign(Z)*a2*z2>kk)return Math.sqrt(x2+z2)*il-q[7];
+ if(Math.sign(Y)*a2*y2<kk)return Math.sqrt(x2+y2)*il-q[6];
+ return (Math.sqrt(x2*a2*il)+Y*rr)*il-q[6]};
+const B=(a,b,r1,r2)=>{const x=b[0]-a[0],y=b[1]-a[1],z=b[2]-a[2],l2=x*x+y*y+z*z,rr=r1-r2;return [a[0],a[1],a[2],x,y,z,r1,r2,l2,rr,l2-rr*rr,1/l2]};
+// 粘土みたいにくっつける
+const smin=(a,b,k)=>{const h=Math.max(k-Math.abs(a-b),0)/k;return Math.min(a,b)-h*h*k*.25};
+// 指: 付け根, 骨の長さ, 太さ, ひらき, 曲がり
+const FING=[
+ {p:[-.52,.60,.02],L:[.62,.40,.30],R:[.172,.158,.142,.112],sp:.12,b:[.10,.24,.34]},
+ {p:[-.17,.70,.02],L:[.70,.46,.32],R:[.178,.163,.146,.114],sp:.025,b:[.12,.28,.40]},
+ {p:[.19,.64,.02],L:[.64,.43,.31],R:[.170,.155,.139,.109],sp:-.07,b:[.15,.33,.47]},
+ {p:[.52,.44,.02],L:[.49,.31,.27],R:[.148,.132,.119,.095],sp:-.21,b:[.18,.38,.54]}];
+const bones=FING.map(F=>{const J=[F.p];for(let i=0;i<3;i++){const a=F.b[i],q=J[i],l=F.L[i];J.push([q[0]-Math.sin(F.sp)*Math.cos(a)*l,q[1]+Math.cos(F.sp)*Math.cos(a)*l,q[2]+Math.sin(a)*l])}return {J,R:F.R}});
+bones.push({J:[[-.36,-.74,.10],[-.76,-.24,.24],[-1.02,.14,.32],[-1.17,.47,.35]],R:[.25,.192,.170,.122],oya:1});
+for(const F of bones){F.q=[0,1,2].map(i=>B(F.J[i],F.J[i+1],F.R[i],F.R[i+1]));
+ const a=F.J[2],b=F.J[3];F.pad=[a[0]+(b[0]-a[0])*.62,a[1]+(b[1]-a[1])*.62,a[2]+(b[2]-a[2])*.62+(F.oya?.02:.032)];F.pr=(F.R[2]*.4+F.R[3]*.6)*1.03}
+const PALM=[B([-.24,-.92,0],[-.50,.46,0],.27,.235),B([-.07,-.95,0],[-.17,.54,0],.28,.245),B([.10,-.95,0],[.18,.48,0],.28,.24),B([.25,-.92,0],[.48,.28,0],.265,.215)];
+const YAMA=[B([-.30,-.74,.15],[-.58,-.32,.17],.27,.20),B([.37,-.74,.10],[.48,-.06,.09],.215,.175)];
+const UDE=B([0,-1.0,0],[0,-2.6,0],.455,.52);
+const ball=(x,y,z,p,q)=>Math.hypot(x-p[0],y-p[1],z-p[2])-q;
+const FN=(x,y,z)=>{
+ let d=1e9;const zz=z/.82;for(const q of PALM)d=smin(d,cone(x,y,zz,q)*.86,.17);
+ for(const q of YAMA)d=smin(d,cone(x,y,z,q),.20);
+ d=smin(d,cone(x,y,z/.66,UDE)*.74,.30);
+ let e=1e9;for(const F of bones){let g=1e9;for(const q of F.q)g=smin(g,cone(x,y,z,q),.05);
+  g=smin(g,ball(x,y,z,F.J[1],F.R[1]*1.05),.05);g=smin(g,ball(x,y,z,F.J[2],F.R[2]*1.04),.05);g=smin(g,ball(x,y,z,F.pad,F.pr),.06);
+  if(F.oya)d=smin(d,g,.16);else e=smin(e,g,.035)}
+ d=smin(d,e,.15);
+ return Math.max(d,-1.98-y)};
+// 立体を小さなますに分けて、表面だけを1枚の皮にする
+const H=.022,X0=-1.5,Y0=-2.05,Z0=-.62,nx=Math.ceil(2.5/H/4)*4,ny=Math.ceil(4.5/H/4)*4,nz=Math.ceil(1.75/H/4)*4,sx=nx+1,sxy=sx*(ny+1),V=new Float32Array(sxy*(nz+1)).fill(NaN);
+for(let K=0;K<nz;K+=4)for(let J=0;J<ny;J+=4)for(let I=0;I<nx;I+=4){const d=FN(X0+(I+2)*H,Y0+(J+2)*H,Z0+(K+2)*H),near=Math.abs(d)<H*6.5;
+ for(let z=K;z<=K+4;z++)for(let y=J;y<=J+4;y++)for(let x=I;x<=I+4;x++){const n=x+y*sx+z*sxy;if(near){V[n]=FN(X0+x*H,Y0+y*H,Z0+z*H)}else if(V[n]!==V[n])V[n]=d}}
+const id=new Int32Array(sxy*(nz+1)).fill(-1),P=[],I=[];
+const ED=[[0,1],[2,3],[4,5],[6,7],[0,2],[1,3],[4,6],[5,7],[0,4],[1,5],[2,6],[3,7]];
+for(let z=0;z<nz;z++)for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){const n=x+y*sx+z*sxy,v=[V[n],V[n+1],V[n+sx],V[n+sx+1],V[n+sxy],V[n+sxy+1],V[n+sxy+sx],V[n+sxy+sx+1]];let m=0;for(let i=0;i<8;i++)if(v[i]<0)m|=1<<i;if(m===0||m===255)continue;
+ let a=0,b=0,q=0,w=0;for(const [i,j] of ED){if((v[i]<0)===(v[j]<0))continue;const t=v[i]/(v[i]-v[j]);a+=(i&1)+((j&1)-(i&1))*t;b+=(i>>1&1)+((j>>1&1)-(i>>1&1))*t;q+=(i>>2)+((j>>2)-(i>>2))*t;w++}
+ id[n]=P.length/3;P.push(X0+(x+a/w)*H,Y0+(y+b/w)*H,Z0+(z+q/w)*H)}
+for(let z=1;z<nz;z++)for(let y=1;y<ny;y++)for(let x=1;x<nx;x++){const n=x+y*sx+z*sxy,v=V[n]<0;
+ for(const [d,u,w] of [[1,sx,sxy],[sx,sxy,1],[sxy,1,sx]]){if((V[n+d]<0)===v)continue;const a=id[n-u-w],b=id[n-w],e=id[n],g=id[n-u];if(a<0||b<0||e<0||g<0)continue;v?I.push(a,b,e,a,e,g):I.push(a,e,b,a,g,e)}}
+// なめらかな向きと、肌の色
+const G=(x,y,z)=>{const e=.006,a=FN(x+e,y,z)-FN(x-e,y,z),b=FN(x,y+e,z)-FN(x,y-e,z),q=FN(x,y,z+e)-FN(x,y,z-e),l=Math.hypot(a,b,q)||1;return [a/l,b/l,q/l]};
+const seg=(x,y,a,b)=>{const u=b[0]-a[0],v=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*u+(y-a[1])*v)/(u*u+v*v)));return Math.hypot(x-a[0]-u*t,y-a[1]-v*t)};
+const SUJI=[[[-.66,.17],[-.45,.10],[-.15,.12],[.12,.20],[.32,.34]],[[-.66,.12],[-.40,-.02],[-.05,-.14],[.28,-.30],[.52,-.46]],[[-.64,.10],[-.38,-.10],[-.20,-.40],[-.17,-.72],[-.22,-.98]]];
+const YOKO=[];for(const F of bones){const J=F.J;for(const i of [1,2]){const a=J[i-1],b=J[i+1],l=Math.hypot(b[0]-a[0],b[1]-a[1]),u=-(b[1]-a[1])/l,v=(b[0]-a[0])/l,w=F.R[i]*.86;YOKO.push([[J[i][0]-u*w,J[i][1]-v*w],[J[i][0]+u*w,J[i][1]+v*w]])}}
+const base=new THREE.Color('#e7ad8d'),aka=new THREE.Color('#dc8571'),koi=new THREE.Color('#b96f58'),t=new THREE.Color(),col=[],nor=[];
+for(let i=0;i<P.length;i+=3){let x=P[i],y=P[i+1],z=P[i+2];for(let n=0;n<2;n++){const g=G(x,y,z),d=FN(x,y,z);if(y>-1.95){x-=g[0]*d*.9;y-=g[1]*d*.9;z-=g[2]*d*.9}}
+ const g=G(x,y,z);let red=0,line=0;
+ for(const F of bones){const e=F.J[3],d=Math.hypot(x-e[0],y-e[1],z-e[2]);red=Math.max(red,.75*Math.exp(-Math.pow(d/.2,2)));for(const j of [1,2]){const q=F.J[j];red=Math.max(red,.35*Math.exp(-Math.pow(Math.hypot(x-q[0],y-q[1],z-q[2])/.19,2)))}}
+ red=Math.max(red,.4*Math.exp(-Math.pow(Math.hypot(x+.5,y+.45,z-.35)/.34,2)),.3*Math.exp(-Math.pow(Math.hypot(x-.45,y+.35,z-.3)/.34,2)));
+ if(g[2]>.15){const k=Math.min(1,(g[2]-.15)/.35);for(const L of SUJI)for(let j=0;j<L.length-1;j++)line=Math.max(line,k*Math.exp(-Math.pow(seg(x,y,L[j],L[j+1])/.019,2)));for(const L of YOKO)line=Math.max(line,.75*k*Math.exp(-Math.pow(seg(x,y,L[0],L[1])/.017,2)))}
+ P[i]=x-g[0]*.012*line;P[i+1]=y-g[1]*.012*line;P[i+2]=z-g[2]*.012*line;
+ t.copy(base).lerp(aka,red).lerp(koi,.5*line);col.push(t.r,t.g,t.b);nor.push(...g)}
+const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(P,3));geo.setAttribute('color',new THREE.Float32BufferAttribute(col,3));geo.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));geo.setIndex(I);
+const hand=new THREE.Group();s.add(hand);
+const skin=new THREE.Mesh(geo,new THREE.MeshPhysicalMaterial({vertexColors:true,roughness:.58,sheen:.5,sheenRoughness:.5,sheenColor:'#ff9a80'}));skin.castShadow=skin.receiveShadow=true;hand.add(skin);
+// つめ（手の甲の側）
+const nm=new THREE.MeshPhysicalMaterial({color:'#f3c9ba',roughness:.28,clearcoat:.5});
+for(const F of bones){const a=new THREE.Vector3(...F.J[2]),b=new THREE.Vector3(...F.J[3]),d=b.clone().sub(a).normalize(),R=F.R[2]*.35+F.R[3]*.65;
+ let back=F.oya?new THREE.Vector3(-.55,-.1,-.83):new THREE.Vector3(0,0,-1);back.addScaledVector(d,-back.dot(d)).normalize();const side=new THREE.Vector3().crossVectors(d,back).normalize();
+ const n=new THREE.Mesh(new THREE.SphereGeometry(1,32,20),nm);n.matrixAutoUpdate=false;const p=a.clone().lerp(b,.86).addScaledVector(back,R*.80);
+ n.matrix.makeBasis(side.multiplyScalar(R*.68),d.clone().multiplyScalar(R*1.0),back.clone().multiplyScalar(R*.27)).setPosition(p);n.castShadow=n.receiveShadow=true;hand.add(n)}
+function fit(){const w=innerWidth,h=innerHeight;r.setSize(w,h);c.aspect=w/h;c.fov=w<h?46:35;c.updateProjectionMatrix()}addEventListener('resize',fit);fit();
+r.setAnimationLoop(()=>{o.update();r.render(s,c)});
+</script>
+</body>
+</html>

@@ -26,6 +26,7 @@ p{margin:0 0 14px}
 .v{font-size:13.5px;line-height:1.55;margin:2px 0 10px;color:#5c554a;flex:1}
 .v b{color:#26221c}
 .s{font:inherit;font-size:14px;font-weight:700;border:1.5px solid #cfc6b5;background:#fff;border-radius:10px;padding:8px 6px;color:#26221c;cursor:pointer}
+.h{display:flex;align-items:center;gap:12px;background:#fff;border-radius:14px;padding:12px 14px;margin-bottom:10px}.h p{margin:0;flex:1;font-size:15px;line-height:1.6}.h .s{flex:none;padding:8px 14px}
 textarea{width:100%;height:150px;border:1.5px solid #cfc6b5;border-radius:12px;padding:12px;font:13px/1.5 ui-monospace,monospace;background:#fff;color:#26221c;resize:vertical}
 .r{display:flex;gap:10px;margin-top:10px}
 .go{flex:1;font:inherit;font-weight:700;border:0;border-radius:12px;padding:13px;background:#dc3a12;color:#fff;cursor:pointer}
@@ -45,8 +46,12 @@ button:focus-visible,textarea:focus-visible{outline:3px solid #0f6fc0;outline-of
 <body>
 <main>
 <h1>最初に頼むなら、どれ？</h1>
-<p>短い文で、Claudeに1つずつ頼んだ物です。直しは頼んでいません。絵を押すと、指で回せます。上の「ばらす」を動かすと、中の部品が見えます。</p>
+<p>短い文で、Claudeに1つずつ頼んだ物です。直しは頼んでいません。絵を押すと、指で回せます。上の「ばらす」を動かすと、中の部品が見えます（月と立方体と、最後の手には、ありません）。</p>
 <div class="g" id="g"></div>
+
+<h2>変になったら、足すひとこと</h2>
+<p>上の2つは、頼む文の「3Dで作って。」のすぐあとに入れます。歯車の文は、できたあとに、続けて送ります。</p>
+<div id="hi"></div>
 
 <h2 id="hako">コードを貼ると、ここで動く</h2>
 <p>AIの答えが、絵ではなくコード（英語と記号の長い文）で出たら、全部写して、ここに貼ってください。</p>
@@ -71,15 +76,22 @@ const D=[
 ['13_kutsu','スニーカー','<b>おしい。</b>底が角ばって、ひもが浮いている。','スニーカーを3Dで作って。'],
 ['4_te','人の手','<b>変になった。</b>指が棒で、つなぎ目がこわい。','人の手を3Dで作って。'],
 ['1_ringo','りんご','<b>つぶれた。</b>中身は、玉が1個だけ。まん中に溝がある。','りんごを3Dで作って。'],
-['14_ringo_wagiri','りんご（ひとこと足した）','<b>直った。</b>足したのは「玉をへこませないで、輪切りを下から積むように作って。」','りんごを3Dで作って。玉をへこませないで、輪切りを下から積むように作って。']];
+['14_ringo_wagiri','りんご（ひとこと足した）','<b>直った。</b>足したのは「玉をへこませないで、輪切りを下から積むように作って。」','りんごを3Dで作って。玉をへこませないで、輪切りを下から積むように作って。'],
+['15_te_nendo','人の手（ひとこと足した）','<b>直った。</b>足したのは「玉と棒を、粘土みたいにくっつけて、1枚の皮にして。」','人の手を3Dで作って。玉と棒を、粘土みたいにくっつけて、1枚の皮にして。']];
+const H=[
+['つぶれた、へこんだ','玉をへこませないで、輪切りを下から積むように作って。'],
+['つなぎ目や段が気になる','玉と棒を、粘土みたいにくっつけて、1枚の皮にして。'],
+['歯車が、本当に合っているか知りたい','歯の数と、1周にかかる時間を、歯車ごとに表にして。かみ合う2つで、歯の数×回る速さが同じになっているか確かめて。ちがう所があれば直して。']];
 const $=i=>document.getElementById(i),f=$('f');
 D.forEach((d,i)=>{const e=document.createElement('div');e.className='c';e.innerHTML='<button aria-label="'+d[1]+'を指で回す"><img src="e/'+d[0]+'.jpg" alt="'+d[1]+'" loading="lazy" width="390" height="390"><span>回す</span></button><div class="b"><h3>'+d[1]+'</h3><p class="v">'+d[2]+'</p><button class="s">頼んだ文を写す</button></div>';
  e.querySelector('button').onclick=()=>mihon(d);
- e.querySelector('.s').onclick=async v=>{const b=v.currentTarget,t=d[3]+Z;let ok=true;try{await navigator.clipboard.writeText(t)}catch(_){const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();ok=document.execCommand('copy');a.remove()}b.textContent=ok?'写しました':t;setTimeout(()=>b.textContent='頼んだ文を写す',ok?1600:9000)};
+ e.querySelector('.s').onclick=v=>utsusu(v.currentTarget,d[3]+Z);
  $('g').append(e)});
+H.forEach(d=>{const e=document.createElement('div');e.className='h';e.innerHTML='<p><b>'+d[0]+'</b><br>'+d[1]+'</p><button class="s">写す</button>';e.querySelector('.s').onclick=v=>utsusu(v.currentTarget,d[1]);$('hi').append(e)});
+async function utsusu(b,t){const moto=b.dataset.m||(b.dataset.m=b.textContent);let ok=true;try{await navigator.clipboard.writeText(t)}catch(_){const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();ok=document.execCommand('copy');a.remove()}b.textContent=ok?'写しました':t;setTimeout(()=>b.textContent=moto,ok?1600:9000)}
 let back;
 // 見本のコードは、頼んだ時のまま。開く時に、外から「ばらす」を足す（barasu.js）
-const NASHI=['5_tsuki','8_kiru'];
+const NASHI=['5_tsuki','8_kiru','15_te_nendo'];
 async function mihon(d){const n=d[0],src='p/'+n+'.html';if(NASHI.includes(n))return show(d[1],{src});
  try{const q=await fetch(src);if(!q.ok)throw 0;const t=(await q.text()).replace('<head>','<head><base href="'+new URL('p/',location.href.split('#')[0]).href+'">').replace('new THREE.Scene()','(window.__s=new THREE.Scene())').replace('new THREE.PerspectiveCamera(','window.__c=new THREE.PerspectiveCamera(').replace('new OrbitControls(','window.__o=new OrbitControls(').replace('</body>','<script>window.__n="'+n+'"<\/script><script type="module" src="../barasu.js"><\/script></body>');show(d[1],{doc:t})}catch(_){show(d[1],{src})}}
 function show(n,o){back=document.activeElement;f.querySelector('iframe')?.remove();const i=document.createElement('iframe');i.title=n;if(o.code){i.setAttribute('sandbox','allow-scripts');i.srcdoc=o.code}else if(o.doc)i.srcdoc=o.doc;else i.src=o.src;f.append(i);$('hn').textContent=n;f.classList.add('on');document.body.style.overflow='hidden';$('x').focus()}
