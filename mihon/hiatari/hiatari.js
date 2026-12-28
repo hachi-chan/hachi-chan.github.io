@@ -73,7 +73,7 @@ let P=null,aim=new THREE.Vector3(),hop={a:new THREE.Vector3(),b:new THREE.Vector
 const NE=new THREE.Vector3(-W/2+.56,.515,DP/2-1.45);
 function state(jump){const alt=hiru(st.town,st.n),h=tate(st.k);P=hi(alt,h);
  sun.position.set(0,Math.sin(alt*rad)*34,-Math.cos(alt*rad)*34).add(sun.target.position.set(0,.6,-.6));sun.intensity=P?5.4:5.4;
- const a=P?Math.min(1,(P.z1-P.z0)/1.4):0;st.li=a;
+ const a=P?Math.min(1,(P.z1-P.z0)/.42):0;st.li=a;
  if(P){const p=BG.attributes.position,q=BG.attributes.al,x=WW/2-.05,z=-DP/2,t=P.t,L=6.4;const w=[[-x,P.y0],[x,P.y0],[x,P.y1],[-x,P.y1]];w.forEach(([X,Y],i)=>{p.setXYZ(i,X,Y,z);p.setXYZ(i+4,X,.006,z+Y/t);p.setXYZ(i+8,X,Y,z);p.setXYZ(i+12,X,Y+t*L,z-L);q.setX(i,.20);q.setX(i+4,.05);q.setX(i+8,.20);q.setX(i+12,0)});p.needsUpdate=q.needsUpdate=true}
  beam.visible=!!P;ki(st.n);
  const ok=P&&P.z1-P.z0>.42;const to=ok?new THREE.Vector3(.12,0,Math.max(-DP/2+.36,Math.min((P.z0+P.z1)/2,DP/2-1.9))):NE;st.ok=ok;
