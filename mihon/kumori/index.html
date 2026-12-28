@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>くもった窓に、指で書く寒中見舞い</title>
+<meta name="description" content="くもった窓に指で書くと、向こうに雪の町が見えます。名前と文を入れて、はがきかLINEの大きさで保存できます。">
+<meta name="theme-color" content="#1b2233">
+<meta property="og:type" content="website">
+<meta property="og:title" content="くもった窓に、指で書く寒中見舞い">
+<meta property="og:description" content="指で書くと、向こうに雪の町が見えます。はがきとLINEの大きさで保存できます。">
+<meta property="og:image" content="https://hachi-chan.github.io/mihon/kumori/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://hachi-chan.github.io/mihon/kumori/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yomogi&family=Klee+One:wght@600&display=swap">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{background:#1b2233;color:#f3efe6;-webkit-text-size-adjust:100%}
+body{margin:0;font:16px/1.75 "Hiragino Sans","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif}
+main{max-width:980px;margin:0 auto;padding:16px 16px 48px;display:grid;gap:18px}
+h1{font-size:clamp(20px,5.4vw,27px);line-height:1.4;margin:0}
+.e{border-radius:6px;overflow:hidden;background:#fdfcf8;box-shadow:0 6px 24px #0006}
+canvas{display:block;width:100%;height:auto}
+#v{touch-action:none;cursor:crosshair;background:#b9c4d6}
+.b{font-weight:700;margin:0 0 6px}
+.g{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.g button,.f{font:inherit;font-size:15px;color:inherit;background:none;border:1.5px solid #8d95a8;border-radius:22px;min-height:44px;padding:6px 14px;cursor:pointer;display:inline-flex;align-items:center}
+.g button[aria-pressed=true]{background:#f3efe6;color:#1b2233;border-color:#f3efe6;font-weight:700}
+input[type=text],textarea{width:100%;font:inherit;font-size:17px;color:#16110c;background:#fffdf8;border:0;border-radius:6px;padding:10px 12px;margin:0 0 16px;display:block}
+textarea{height:7.4em;resize:vertical}
+.o{font:inherit;font-size:18px;font-weight:800;width:100%;min-height:56px;border:0;border-radius:8px;background:#ffb14a;color:#2a1600;cursor:pointer}
+.f input{position:absolute;opacity:0;width:1px;height:1px}
+:focus-visible,.f:focus-within{outline:3px solid #ffd27a;outline-offset:3px}
+.c{color:#bcc3d2;font-size:14px;margin:12px 0 0}#n2{min-height:1.75em;margin:10px 0 0;font-weight:700}
+@media(min-width:780px){main{grid-template-columns:minmax(0,480px) minmax(0,1fr);gap:18px 36px;align-items:start}h1{grid-column:1/-1}.e{position:sticky;top:16px}}
+</style>
+<main>
+<h1>くもった窓に、指で書く寒中見舞い</h1>
+<div><div class="e"><canvas id="v" role="img" aria-label="雪の夜の町が見える窓。ガラスがくもっていて、指でなぞると、そこだけ向こうが見える。窓台で茶トラのねこが眠っている"></canvas><canvas id="o"></canvas></div></div>
+<div>
+<div class="g" style="margin-bottom:14px"><button type="button" id="ha">息をはいて、くもらせる</button><label class="f"><input type="file" id="ph" accept="image/*">窓の外を、自分の写真に</label><button type="button" id="ma" hidden>雪の町にもどす</button></div>
+<p class="b">形</p><div class="g" id="k"><button type="button" data-k="s">四角（LINEに）</button><button type="button" data-k="h">はがき（文の場所つき）</button></div>
+<p class="b">窓の字</p><div class="g" id="t"></div>
+<label class="b" for="na">名前（なくてもよい）</label><input type="text" id="na" maxlength="12" autocomplete="off" placeholder="例: ゆうき">
+<div id="hb"><p class="b">だれに送る？</p><div class="g" id="d"></div><label class="b" for="bu">下に入れる文（消すと、手で書く場所になる）</label><textarea id="bu" maxlength="140"></textarea></div>
+<button class="o" id="b" type="button">この絵を保存する・送る</button><p id="n2" role="status"></p>
+<p class="c">ボタンがきかない時は、画面の写真をとってください。字も写真も、この画面の中だけで使います。どこにも送りません。絵は3DCGで、実在しない町です。自由に送ってください。</p>
+</div>
+</main>
+<script src="kumori.js"></script>
