@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>集合写真、何歩さがる？ 端の人の顔が太って写るのを、3Dのこけしで試すページ</title>
+<meta name="description" content="並ぶ人数と、さがる歩数を動かすと、端の人の顔が何倍の幅で写るかが、3Dのこけしで見えるページです。">
+<meta property="og:title" content="集合写真、何歩さがる？">
+<meta property="og:description" content="並ぶ人数と、さがる歩数を動かすと、端の人の顔が何倍の幅で写るかが、3Dのこけしで見えます。">
+<meta property="og:image" content="https://hachi-chan.github.io/mihon/shugo/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#fbf7ee;color:#2b2520;font:16px/1.6 "Hiragino Sans","BIZ UDPGothic","Noto Sans JP",sans-serif}
+.w{max-width:680px;margin:0 auto;padding:0 14px}
+h1{font-size:20px;line-height:1.35;margin:0;padding:12px 0 8px}
+#ph{display:block;width:100%;aspect-ratio:2/1;border-radius:10px;background:#c9a76a}
+#fig{--c:#8a5a12;display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:8px;margin:8px 0 0;align-items:stretch}
+figure{margin:0;position:relative}figure canvas{display:block;width:100%;aspect-ratio:1;border-radius:10px;background:#c9a76a}
+figcaption{position:absolute;left:0;bottom:0;background:#fffdf7;border-radius:0 8px 0 10px;padding:1px 9px 2px;font-size:13px;font-weight:700}
+#nu{display:flex;flex-direction:column;justify-content:center;font-size:13.5px;line-height:1.45;padding-left:2px}
+#nu strong{font-size:clamp(34px,10vw,52px);line-height:1;color:var(--c);font-variant-numeric:tabular-nums;letter-spacing:-1px}#nu strong small{font-size:.5em;letter-spacing:0}#nu span{display:block}#cm b{font-variant-numeric:tabular-nums}
+#zm{font-size:14px;margin:6px 0 0;color:#5b5148}
+label{display:flex;justify-content:space-between;align-items:baseline;font-weight:700;font-size:15px;margin:14px 0 0}label output{font-size:19px;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:34px;margin:0;accent-color:#c8320f}
+button{font:inherit;font-weight:700;color:inherit;border:1px solid #cbbfa8;border-radius:10px;background:#fffdf8;cursor:pointer}
+button[aria-pressed=true]{background:#2f3a5f;border-color:#2f3a5f;color:#fff}
+button:focus-visible,input:focus-visible{outline:3px solid #1c6fc4;outline-offset:2px}
+#ok{width:100%;margin:8px 0 0;padding:12px 8px;font-size:17px;background:#c8320f;border-color:#c8320f;color:#fff}#ok[aria-pressed=true]{background:#1267ad;border-color:#1267ad}
+#ko{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 0}#ko button{padding:9px 4px;font-size:15px}
+details{background:#f3ead7;border-radius:12px;padding:10px 14px;margin:18px 0 40px}summary{font-weight:700;cursor:pointer}.n{font-size:14px;line-height:1.7;color:#5b5148;margin:6px 0}
+</style>
+</head>
+<body>
+<div class="w">
+<h1>集合写真、何歩さがる？</h1>
+<canvas id="ph" role="img" aria-label="並んだこけしの集合写真。下のつまみで、人数と、カメラまでの歩数が変わる"></canvas>
+<div id="fig"><figure><canvas id="fa"></canvas><figcaption>まん中の子</figcaption></figure><figure><canvas id="fb"></canvas><figcaption>端の子</figcaption></figure>
+<div id="nu" aria-live="off"><span>端の顔の幅</span><strong><span id="bw" style="display:inline">1.22</span><small>倍</small></strong><span id="cm"></span></div></div>
+<p id="zm"></p>
+<label for="s">カメラを、さげる<output id="ss"></output></label><input id="s" type="range" min="2" max="24" step="1" value="5">
+<button id="ok" aria-pressed="false"></button>
+<label for="n">並ぶ人数<output id="nn"></output></label><input id="n" type="range" min="3" max="15" step="1" value="10">
+<div id="ko" role="group" aria-label="並び方"><button data-k="yoko">横1列</button><button data-k="2">2列</button><button data-k="yumi">弓なり</button></div>
+<span id="lb" hidden></span>
+<details><summary>計算のしかたと、入れていない物</summary>
+<p class="n">赤い着物の子は、みんな同じ人形です。並ぶ間は46cm、1歩は70cm、頭の奥行きは幅の1.17倍（日本人558人の平均から）。顔は、正面を向いたままです。カメラのほうへ向けると、のび方は少し小さくなります。</p>
+<p class="n">スマホの倍率は、1倍を26mmとして計算しています。スマホの中で写真のゆがみを直す働きは、入れていません。0.5倍や自撮りのカメラでは、実際の写真のほうが小さくすむことがあります。</p>
+<p class="n">写真は、どの歩数でも列が同じ大きさに見えるように切り取っています。3Dの人形と計算は、AIのClaudeが作りました。</p></details>
+</div>
+<script type="importmap">{"imports":{"three":"../hajime/lib/three.module.min.js"}}</script>
+<script type="module" src="shugo.js"></script>
+</body>
+</html>
