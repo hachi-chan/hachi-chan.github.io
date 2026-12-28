@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>切りかわりで、止まるか、止まらないか</title>
+<meta name="description" content="同じ豆腐、同じカメラの道、同じ3秒。速さの配り方だけを、つまみで変えて見くらべるページです。写っている物は、全部3DCGです。">
+<meta name="theme-color" content="#f6f2ea">
+<meta property="og:type" content="website">
+<meta property="og:title" content="切りかわりで、止まるか、止まらないか">
+<meta property="og:description" content="同じ豆腐、同じカメラの道、同じ3秒。速さの配り方だけを、つまみで変えて見くらべられます。">
+<meta property="og:image" content="https://hachi-chan.github.io/mihon/hayasa/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://hachi-chan.github.io/mihon/hayasa/">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+*{box-sizing:border-box}
+html{background:#f6f2ea;color:#1d1a16;-webkit-text-size-adjust:100%}
+body{margin:0;font:16px/1.75 "Hiragino Sans","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif}
+main{max-width:720px;margin:0 auto;padding:18px 16px 40px}
+h1{font-size:clamp(20px,5.4vw,28px);line-height:1.4;margin:0 0 12px;font-weight:800;text-wrap:balance}
+.stage{position:relative;margin:0 -16px;background:#2a2521;aspect-ratio:16/9;overflow:hidden}
+@media(min-width:752px){.stage{margin:0;border-radius:6px}}
+canvas{display:block;width:100%;height:100%}
+#sen{height:auto;aspect-ratio:720/236;margin:14px 0 2px}
+.load{position:absolute;inset:auto 0 0 0;height:4px;background:#0003}.load i{display:block;height:100%;width:0;background:#fff}
+.tsumami{margin:6px 0 0}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;margin:0;background:none;cursor:pointer;touch-action:pan-y}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(90deg,#dc3a12,#0f6fc0)}
+input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:linear-gradient(90deg,#dc3a12,#0f6fc0)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;margin-top:-12px;border-radius:50%;background:#1d1a16;border:4px solid #f6f2ea;box-shadow:0 0 0 2px #1d1a16}
+input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#1d1a16;border:4px solid #f6f2ea;box-shadow:0 0 0 2px #1d1a16}
+input[type=range]:focus-visible{outline:3px solid #0f6fc0;outline-offset:2px;border-radius:6px}
+.hashi{display:flex;justify-content:space-between;gap:12px}
+button{font:inherit;font-weight:700;color:#1d1a16;background:none;border:2px solid #1d1a16;border-radius:6px;min-height:44px;padding:4px 14px;cursor:pointer}
+button:focus-visible{outline:3px solid #0f6fc0;outline-offset:2px}
+#hanashi{min-height:3.6em;margin:16px 0 6px;font-weight:700}
+.chi{color:#5e574e;font-size:14px;line-height:1.7;margin:18px 0 0}
+a{color:inherit}
+</style>
+<main>
+<h1>同じ道、同じ3秒。変えるのは、速さの配り方だけ</h1>
+<div class="stage"><canvas id="tofu" width="640" height="360" role="img" aria-label="豆腐を3つの向きから写した、3秒の短い動画。3DCG"></canvas><div class="load" id="load"><i></i></div></div>
+<canvas id="sen" role="img" aria-label="カメラの速さの線。点線の所で、場面が切りかわる"></canvas>
+<div class="tsumami"><input id="s" type="range" min="0" max="100" value="0" aria-label="左は、切りかわりで止まる。右は、止まらない"></div>
+<div class="hashi"><button id="a">止まる</button><button id="p" aria-pressed="false">一時停止</button><button id="b">止まらない</button></div>
+<p id="hanashi" aria-live="polite"></p>
+<p class="chi">豆腐も、ねぎも、しょうがも、3DCG。無料の3Dソフト「Blender」で、同じ道を1場面につき48枚ずつ描いて、その場で速さだけを変えながらめくっています。</p>
+</main>
+<script>
+const $=i=>document.getElementById(i),N=48,K=3,im=[...Array(K)].map(()=>Array(N).fill(null));
+const cv=$('tofu'),c=cv.getContext('2d'),gv=$('sen'),g=gv.getContext('2d');
+const yuku={ // 場面の進みぐあい t（0から1）で、道のどこにいるか
+ tomaru:t=>t<.5?4*t**3:1-4*(1-t)**3,
+ tomaranai:t=>.32*t+.34*((2*t-1)**3+1)};
+const haya={tomaru:t=>t<.5?12*t*t:12*(1-t)**2,tomaranai:t=>.32+2.04*(2*t-1)**2};
+const maze=(o,t,s)=>o.tomaru(t)*(1-s)+o.tomaranai(t)*s;
+let s=0,T=0,last=0,on=!matchMedia('(prefers-reduced-motion: reduce)').matches,n=0;
+// 粗い順に読みこむ（はじめの数枚だけで、もう動きだす）
+const jun=[];for(const st of [47,16,8,4,2,1])for(let j=0;j<N;j+=st)for(let k=0;k<K;k++)if(!jun.some(q=>q[0]==k&&q[1]==j))jun.push([k,j]);
+async function yomu(){let i=0;const w=async()=>{while(i<jun.length){const [k,j]=jun[i++],x=new Image();x.src=`f/${k}${String(j).padStart(2,'0')}.webp`;try{await x.decode();im[k][j]=x}catch(e){}
+ $('load').firstChild.style.width=(++n/jun.length*100)+'%';if(n==jun.length)$('load').hidden=true}};await Promise.all([w(),w(),w(),w(),w(),w()])}
+function e(k,u){const x=u*(N-1);let a=Math.floor(x),b=Math.min(N-1,a+1);while(a>0&&!im[k][a])a--;while(b<N-1&&!im[k][b])b++;
+ const A=im[k][a],B=im[k][b],f=b>a?(x-a)/(b-a):0;if(!A&&!B)return;c.globalAlpha=1;c.drawImage(A||B,0,0,640,360);
+ if(A&&B&&f>.02){c.globalAlpha=f;c.drawImage(B,0,0,640,360);c.globalAlpha=1}}
+function sen(){const W=gv.clientWidth,D=Math.min(3,devicePixelRatio||1),H=W*236/720;if(gv.width!=Math.round(W*D)){gv.width=Math.round(W*D);gv.height=Math.round(H*D)}
+ g.setTransform(D,0,0,D,0,0);g.clearRect(0,0,W,H);const y0=H-26,y=v=>y0-v/3.1*(y0-24),x=t=>8+t/K*(W-16);
+ g.strokeStyle='#8d867a';g.lineWidth=1.5;g.setLineDash([2,5]);g.lineCap='round';for(let k=1;k<K;k++){g.beginPath();g.moveTo(x(k),6);g.lineTo(x(k),y0+8);g.stroke()}g.setLineDash([]);
+ g.strokeStyle='#1d1a16';g.beginPath();g.moveTo(x(0),y0);g.lineTo(x(K),y0);g.stroke();
+ const m=(a,b)=>Math.round(a+(b-a)*s),col=`rgb(${m(220,15)},${m(58,111)},${m(18,192)})`;g.strokeStyle=col;g.lineWidth=4;g.lineJoin='round';g.beginPath();
+ for(let k=0;k<K;k++)for(let i=0;i<=60;i++){const t=i/60;g[k||i?'lineTo':'moveTo'](x(k+t),y(maze(haya,t,s)))}g.stroke();
+ const k=Math.floor(T),t=T-k;g.fillStyle='#1d1a16';g.strokeStyle='#f6f2ea';g.lineWidth=3;g.beginPath();g.arc(x(T),y(maze(haya,t,s)),9,0,7);g.fill();g.stroke();
+ g.fillStyle='#5e574e';g.font='700 12px "Hiragino Sans","Noto Sans JP",sans-serif';g.textAlign='left';g.fillText('カメラの速さ',x(0),14);g.textAlign='center';for(let k=0;k<K;k++)g.fillText('場面'+(k+1),x(k+.5),H-6)}
+function kaku(){const k=Math.floor(T);e(k,maze(yuku,T-k,s));sen()}
+function loop(now){const d=Math.min(.1,(now-last)/1000||0);last=now;if(on)T=(T+d)%K;kaku();requestAnimationFrame(loop)}
+function hanasu(){const v=maze(haya,0,s);$('hanashi').textContent=v<.12?'場面が切りかわるたびに、カメラが止まる。1つずつは、ていねいな動きなのに。':v<1?'まだ、切りかわりの前後で、もたつく。':v<1.9?'止まらなくなってきた。':'切りかわる時がいちばん速い。見せたい物は、まん中の、ゆっくりの間に見せる。'}
+function set(v){s=v/100;$('s').value=v;hanasu()}
+$('s').oninput=ev=>set(+ev.target.value);$('a').onclick=()=>set(0);$('b').onclick=()=>set(100);
+$('p').onclick=()=>{on=!on;fuda()};const fuda=()=>{$('p').textContent=on?'一時停止':'動かす';$('p').setAttribute('aria-pressed',String(!on))};
+fuda();set(0);yomu();requestAnimationFrame(loop);
+</script>
