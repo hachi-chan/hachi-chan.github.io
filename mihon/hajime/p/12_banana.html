@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>バナナ</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#e4eef0}canvas{display:block;touch-action:none}#t{position:fixed;left:0;right:0;bottom:18px;text-align:center;font:14px sans-serif;color:#5b6a6e}</style>
+<script type="importmap">{"imports":{"three":"../lib/three.module.min.js","three/addons/":"../lib/jsm/"}}</script>
+</head>
+<body>
+<div id="t">指で回せます</div>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+const r=new THREE.WebGLRenderer({antialias:true});r.setPixelRatio(Math.min(devicePixelRatio,2));r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;r.toneMapping=THREE.ACESFilmicToneMapping;document.body.appendChild(r.domElement);
+const s=new THREE.Scene();s.background=new THREE.Color('#e4eef0');
+const c=new THREE.PerspectiveCamera(35,1,.1,50);c.position.set(1.8,2.6,5.6);
+const o=new OrbitControls(c,r.domElement);o.target.set(0,.55,0);o.enableDamping=true;o.enablePan=false;o.minDistance=3;o.maxDistance=11;o.maxPolarAngle=1.6;
+s.add(new THREE.HemisphereLight('#ffffff','#c9b98f',1.6));
+const k=new THREE.DirectionalLight('#ffffff',2.6);k.position.set(3,6,3);k.castShadow=true;k.shadow.mapSize.set(2048,2048);k.shadow.radius=6;k.shadow.camera.left=k.shadow.camera.bottom=-3;k.shadow.camera.right=k.shadow.camera.top=3;s.add(k);
+const g=new THREE.Mesh(new THREE.CircleGeometry(6,64),new THREE.MeshStandardMaterial({color:'#d3e0e2',roughness:1}));g.rotation.x=-Math.PI/2;g.receiveShadow=true;s.add(g);
+// 実: 弓なりの線にそって、角ばった輪を太さを変えながら並べる
+const R=1.75,A0=-.98,A1=.98,nu=140,nv=60,P=[],col=[],I=[];const Y=new THREE.Color('#f2c521'),Y2=new THREE.Color('#d9a514'),Gr=new THREE.Color('#a8ad3a'),Br=new THREE.Color('#5a3b1c'),t=new THREE.Color();
+const smooth=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
+for(let i=0;i<=nu;i++){const u=i/nu,a=A0+(A1-A0)*u;const cx=Math.sin(a)*R,cy=R-Math.cos(a)*R;
+ let ra=.40*Math.pow(Math.sin(Math.PI*Math.min(1,Math.max(0,.06+u*.88))),.55);ra=ra*smooth(-.02,.14,u)*(1-smooth(.80,.93,u))+.085*smooth(.80,.93,u)+.07*(1-smooth(0,.10,u));
+ for(let j=0;j<=nv;j++){const f=j/nv*Math.PI*2;const kaku=1+.045*Math.cos(5*f+.6)*smooth(.05,.2,u)*(1-smooth(.8,.92,u));const q=ra*kaku,nx=Math.sin(a),ny=-Math.cos(a);
+ P.push(cx+nx*q*Math.cos(f),cy+ny*q*Math.cos(f),q*Math.sin(f));
+ t.copy(Y).lerp(Y2,.5*Math.pow(Math.max(0,Math.cos(5*f+.6)),6));t.lerp(Gr,.55*smooth(.76,.95,u)+.25*(1-smooth(.02,.14,u)));t.lerp(Br,1-smooth(.0,.035,u));t.lerp(Br,smooth(.975,1,u));col.push(t.r,t.g,t.b)}}
+for(let i=0;i<nu;i++)for(let j=0;j<nv;j++){const a=i*(nv+1)+j,b=a+1,d=a+nv+1,e=d+1;I.push(a,b,d,b,e,d)}
+const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(P,3));geo.setAttribute('color',new THREE.Float32BufferAttribute(col,3));geo.setIndex(I);geo.computeVertexNormals();
+const B=new THREE.Group();B.position.y=.42;s.add(B);
+const ba=new THREE.Mesh(geo,new THREE.MeshPhysicalMaterial({vertexColors:true,roughness:.48,clearcoat:.15,side:THREE.DoubleSide}));ba.castShadow=ba.receiveShadow=true;B.add(ba);
+const bm=new THREE.MeshStandardMaterial({color:'#5a3b1c',roughness:.9});
+for(const [a,ra] of [[A0,.07],[A1,.088]]){const q=new THREE.Mesh(new THREE.SphereGeometry(ra,20,14),bm);q.position.set(Math.sin(a)*R,R-Math.cos(a)*R,0);q.castShadow=true;B.add(q)}
+// 茶色い点
+const rnd=(n=>()=>(n=(n*16807)%2147483647)/2147483647)(77);
+for(let i=0;i<34;i++){const u=.2+.56*rnd(),f=rnd()*Math.PI*2,a=A0+(A1-A0)*u,ra=.40*Math.pow(Math.sin(Math.PI*(.06+u*.88)),.55)*(1+.045*Math.cos(5*f+.6))+.002;
+ const q=new THREE.Mesh(new THREE.CircleGeometry(.012+.022*rnd(),12),new THREE.MeshStandardMaterial({color:'#7a5320',roughness:.9,side:THREE.DoubleSide}));const n=new THREE.Vector3(Math.sin(a)*Math.cos(f),-Math.cos(a)*Math.cos(f),Math.sin(f));
+ q.position.set(Math.sin(a)*R+n.x*ra,R-Math.cos(a)*R+n.y*ra,n.z*ra);q.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),n);B.add(q)}
+function fit(){const w=innerWidth,h=innerHeight;r.setSize(w,h);c.aspect=w/h;c.fov=w<h?52:35;c.updateProjectionMatrix()}addEventListener('resize',fit);fit();
+r.setAnimationLoop(()=>{o.update();r.render(s,c)});
+</script>
+</body>
+</html>

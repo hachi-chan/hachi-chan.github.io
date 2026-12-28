@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>ティラノサウルス</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#d9e6d2}canvas{display:block;touch-action:none}#t{position:fixed;left:0;right:0;bottom:18px;text-align:center;font:14px sans-serif;color:#4c5b45}</style>
+<script type="importmap">{"imports":{"three":"../lib/three.module.min.js","three/addons/":"../lib/jsm/"}}</script>
+</head>
+<body>
+<div id="t">指で回せます</div>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+const r=new THREE.WebGLRenderer({antialias:true});r.setPixelRatio(Math.min(devicePixelRatio,2));r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;r.toneMapping=THREE.ACESFilmicToneMapping;document.body.appendChild(r.domElement);
+const s=new THREE.Scene();s.background=new THREE.Color('#d9e6d2');
+const c=new THREE.PerspectiveCamera(35,1,.1,80);c.position.set(6.4,3.6,6.6);
+const o=new OrbitControls(c,r.domElement);o.target.set(0,1.75,0);o.enableDamping=true;o.enablePan=false;o.minDistance=5;o.maxDistance=18;o.maxPolarAngle=1.55;
+s.add(new THREE.HemisphereLight('#ffffff','#8aa078',1.7));
+const k=new THREE.DirectionalLight('#fff4e0',2.6);k.position.set(5,9,4);k.castShadow=true;k.shadow.mapSize.set(2048,2048);k.shadow.camera.left=k.shadow.camera.bottom=-6;k.shadow.camera.right=k.shadow.camera.top=6;s.add(k);
+const g=new THREE.Mesh(new THREE.CircleGeometry(9,64),new THREE.MeshStandardMaterial({color:'#b7a98a',roughness:1}));g.rotation.x=-Math.PI/2;g.receiveShadow=true;s.add(g);
+const M=(q,a=.85)=>new THREE.MeshStandardMaterial({color:q,roughness:a}),G=M('#6f8f4e'),D=M('#4e6a37'),L=M('#d8cf9f'),K=M('#1d1a16',.3),W=M('#fbf6e6',.4),R=M('#b5524c'),C=M('#3a332a',.5);
+const T=new THREE.Group();s.add(T);
+const el=(m,x,y,z,a,b,d,p=T)=>{const q=new THREE.Mesh(new THREE.SphereGeometry(1,40,28),m);q.position.set(x,y,z);q.scale.set(a,b,d);q.castShadow=q.receiveShadow=true;p.add(q);return q};
+const cap=(m,x,y,z,ra,l,rx,p=T)=>{const q=new THREE.Mesh(new THREE.CapsuleGeometry(ra,l,12,22),m);q.position.set(x,y,z);q.rotation.x=rx;q.castShadow=q.receiveShadow=true;p.add(q);return q};
+const cone=(m,x,y,z,ra,h,rx,p,rz=0)=>{const q=new THREE.Mesh(new THREE.ConeGeometry(ra,h,10),m);q.position.set(x,y,z);q.rotation.set(rx,0,rz);q.castShadow=true;p.add(q);return q};
+// 胴（頭は +z）
+const b1=el(G,0,2.05,0,.72,.78,1.12);b1.rotation.x=-.18;const b2=el(L,0,1.88,.16,.6,.7,.98);b2.rotation.x=-.18;el(G,0,2.32,.86,.55,.58,.6);
+// しっぽ
+const tail=new THREE.Group();tail.position.set(0,2.05,-.75);T.add(tail);
+for(let i=0;i<13;i++){const u=i/12,ra=.62*Math.pow(1-u,.85)+.05;el(G,0,.05+.12*Math.sin(u*3),-u*2.9,ra*.86,ra,ra*1.15,tail);if(i<11)cone(D,0,.05+.12*Math.sin(u*3)+ra+.03,-u*2.9,.09*(1-u*.5),.2*(1-u*.5),-.25,tail)}
+// 背中のとげ
+for(let i=0;i<6;i++)cone(D,0,2.93+.09*Math.sin(i*.9)-.01*i*i*.6,.75-i*.29,.1,.24,-.2,T);
+// 首と頭
+cap(G,0,2.78,1.12,.4,.42,.7);cap(L,0,2.62,1.22,.32,.38,.7);
+const H=new THREE.Group();H.position.set(0,3.25,1.5);T.add(H);
+el(G,0,.02,.05,.44,.43,.46,H);el(G,0,.04,.55,.35,.28,.62,H);
+const J=new THREE.Group();J.position.set(0,-.18,.1);J.rotation.x=.26;H.add(J);el(L,0,-.06,.42,.3,.13,.58,J);el(R,0,.02,.42,.22,.07,.46,J);
+for(const x of [-1,1]){for(let i=0;i<7;i++){const z=.28+i*.125;const w=.33*Math.sqrt(Math.max(.05,1-Math.pow((z-.55)/.64,2)));cone(W,x*w*.92,-.14,z,.035,.13,Math.PI,H);if(i<6)cone(W,x*w*.8,.06,z-.08,.03,.1,0,J)}
+ el(W,x*.36,.2,.24,.1,.11,.11,H);el(K,x*.42,.2,.28,.055,.07,.065,H);const e=el(D,x*.35,.31,.24,.13,.05,.16,H);e.rotation.z=-x*.35;el(K,x*.12,.16,1.1,.03,.025,.04,H);
+ // うで
+ cap(G,x*.5,2.12,1.12,.1,.24,-.7);cap(G,x*.5,2.0,1.36,.075,.2,1.2);for(const y of [-.05,.05])cone(C,x*.5+y,1.95,1.55,.03,.13,1.7,T);
+ // 足
+ const t=el(G,x*.58,1.55,-.1,.34,.66,.5);t.rotation.x=-.2;cap(G,x*.6,.88,-.12,.2,.5,.5);cap(G,x*.6,.42,-.18,.14,.42,-.35);el(G,x*.6,.12,.05,.25,.13,.36);
+ for(const a of [-.17,0,.17]){el(G,x*.6+a,.09,.34,.085,.08,.17);cone(C,x*.6+a*1.15,.06,.53,.05,.15,1.57,T)}}
+function fit(){const w=innerWidth,h=innerHeight;r.setSize(w,h);c.aspect=w/h;c.fov=w<h?56:35;c.updateProjectionMatrix()}addEventListener('resize',fit);fit();
+r.setAnimationLoop(t=>{tail.rotation.y=.16*Math.sin(t/700);J.rotation.x=.24+.12*Math.sin(t/900);H.rotation.y=.08*Math.sin(t/1300);o.update();r.render(s,c)});
+</script>
+</body>
+</html>
