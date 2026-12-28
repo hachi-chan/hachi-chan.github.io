@@ -52,7 +52,7 @@ const kage=tex(128,128,(g,w)=>{const r=g.createRadialGradient(w/2,w/2,w*.12,w/2,
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer,cat=new THREE.Group();G.add(cat);
 {const g=new THREE.BufferGeometry(),p=new Int16Array(b64(NK.P)),c=new Uint8Array(b64(NK.C)),f=new Float32Array(p.length),k=new Float32Array(c.length),q=new THREE.Color();for(let i=0;i<p.length;i++)f[i]=p[i]/20000;for(let i=0;i<c.length;i+=3){q.setRGB(c[i]/255,c[i+1]/255,c[i+2]/255,THREE.SRGBColorSpace);k[i]=q.r;k[i+1]=q.g;k[i+2]=q.b}
  g.setAttribute('position',new THREE.BufferAttribute(f,3));g.setAttribute('color',new THREE.BufferAttribute(k,3));g.setIndex(new THREE.BufferAttribute(new Uint16Array(b64(NK.I)),1));g.computeVertexNormals();
- const m=add(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.95}),0,0,0,cat);m.scale.setScalar(1.35);const s=new THREE.Mesh(new THREE.PlaneGeometry(.82,.76),new THREE.MeshBasicMaterial({map:kage,transparent:true,depthWrite:false,opacity:.8}));s.rotation.x=-Math.PI/2;s.position.y=.004;s.renderOrder=2;cat.add(s);cat.ka=s}
+ const m=add(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.95}),0,0,0,cat);m.scale.setScalar(1.52);const s=new THREE.Mesh(new THREE.PlaneGeometry(.92,.86),new THREE.MeshBasicMaterial({map:kage,transparent:true,depthWrite:false,opacity:.8}));s.rotation.x=-Math.PI/2;s.position.y=.004;s.renderOrder=2;cat.add(s);cat.ka=s}
 // ---- 向かいの建物 ----
 const TATE=new THREE.Group();S.add(TATE);{const m=M('#c9b7a0',.95),b=add(new THREE.BoxGeometry(1,1,1),m,0,0,0,TATE,1,0);TATE.b=b;TATE.w=[];const gl=M('#54708c',.25,{metalness:.1}),fr=M('#f3f0ea',.6);for(let j=0;j<9;j++)for(let i=-3;i<=3;i++){const g=new THREE.Group();add(new THREE.BoxGeometry(1.16,1.26,.05),fr,0,0,0,g,0,0);add(new THREE.BoxGeometry(1.0,1.1,.06),gl,0,0,.01,g,0,0);add(new THREE.BoxGeometry(.05,1.1,.08),fr,0,0,.01,g,0,0);g.userData={i,j};TATE.add(g);TATE.w.push(g)}
  TATE.r=add(new THREE.BoxGeometry(1,.16,.3),M('#8b7a68'),0,0,0,TATE,1,0)}
@@ -90,13 +90,13 @@ const BA=[...Array(12)].map((_,i)=>{const b=document.createElement('button');b.t
 for(const t in TOWN){const b=document.createElement('button');b.textContent=t;b.onclick=()=>{st.town=t;state()};$('to').append(b)}
 const han=x=>x<1?`${Math.round(x*60)}分`:`${Math.floor(x+.001)}時間${Math.round((x%1)*2)===1?'半':''}`,K=k=>String(k);
 const jp=n=>{const [m,d]=md(n);return `${m}月${d}日`};
-let bk='';function ui(){const j=Math.round(jikan(st.town,st.n,st.k)/60*2)/2,[m,d]=md(st.n);$('tag').innerHTML=`${jp(st.n)}${m===12&&d===22?'（冬至）':''}の昼<small>${j?`この日、日がさすのは${han(j)}`:'この日、日はささない'}</small>`;$('ku').textContent=K(st.k);$('dy').value=st.n;
+let bk='';function ui(){const j=Math.round(jikan(st.town,st.n,st.k)/60*2)/2,[m,d]=md(st.n);$('tag').innerHTML=`${jp(st.n)}${m===12&&d===22?'（冬至）':''}の昼<small>${j?`この日、日がさすのは${han(j)}`:P?'この日は、細い日なたが少しだけ':'この日、日はささない'}</small>`;$('ku').textContent=K(st.k);$('dy').value=st.n;
  const q=kikan(st.town,st.k);$('re').innerHTML=!q?'冬至の昼も、<em>日が入る</em>':q.n>=364?'1年じゅう、昼の日が<em>入らない</em>':`昼の日が<em>入らない</em>のは、<br><span>${q.a[0]}月${q.a[1]}日ごろ〜${q.b[0]}月${q.b[1]}日ごろ</span>`;
  const al=hiru(st.town,st.n),A=(al/10).toFixed(1);$('why').textContent=`${jp(st.n)}の昼の太陽の高さは、こぶしで${A}。屋根は${K(st.k)}なので、${al>st.k*10?'屋根の上に出る。':'屋根にかくれる。'}`;
  const key=st.town+st.k;if(key!==bk){bk=key;BA.forEach((b,i)=>{const x=jikan(st.town,day(i+1,15),st.k)/60,yo=hiru(st.town,day(i+1,15))<=st.k*10;b.className=yo?'y':'';b.innerHTML=`${x<.05?'0':x.toFixed(x<9.95?0:0)}<i style="height:${Math.max(3,x/12*104)}px"></i>${i+1}月`;b.setAttribute('aria-label',`${i+1}月 ${han(x)}`)});document.querySelectorAll('#to button').forEach(b=>b.setAttribute('aria-pressed',String(b.textContent===st.town)))}
  BA.forEach((b,i)=>b.classList.toggle('on',i+1===m))}
 $('mi').onclick=()=>{st.k=Math.max(1,st.k-.5);state()};$('pl').onclick=()=>{st.k=Math.min(8,st.k+.5);state()};$('dy').oninput=e=>{stop();st.n=+e.target.value;state()};
 let run=0;const stop=()=>{run=0;$('go').textContent='▶ 1年を回す'};$('go').onclick=()=>{if(run)stop();else{run=1;$('go').textContent='■ 止める'}};
-const T=window.T={st,state,frame,size,hold:false,go(m,d){st.n=day(m,d);state(true)}};
+const T=window.T={st,state,frame,size,C,O,hold:false,go(m,d){st.n=day(m,d);state(true)}};
 new ResizeObserver(size).observe(V);size();state(true);frame(1);
 let t0=performance.now(),acc=0;const tick=t=>{const dt=Math.min(.05,(t-t0)/1000);t0=t;if(!T.hold){if(run){acc+=dt*26;if(acc>=1){st.n=(st.n-1+Math.floor(acc))%365+1;acc%=1;state()}}frame(dt)}requestAnimationFrame(tick)};requestAnimationFrame(tick);
