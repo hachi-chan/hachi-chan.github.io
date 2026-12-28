@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>だるま（3通目）</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#efe6d4}canvas{display:block;touch-action:none}</style>
+<script type="importmap">{"imports":{"three":"../hajime/lib/three.module.min.js","three/addons/":"../hajime/lib/jsm/"}}</script>
+</head>
+<body>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setPixelRatio(Math.min(devicePixelRatio,2));r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;r.toneMapping=THREE.ACESFilmicToneMapping;document.body.appendChild(r.domElement);
+const s=new THREE.Scene();s.background=new THREE.Color('#efe6d4');
+const c=new THREE.PerspectiveCamera(35,1,.1,50);c.position.set(.9,1.75,5.6);
+const o=new OrbitControls(c,r.domElement);o.target.set(0,1.05,0);o.enableDamping=true;o.enablePan=false;o.minDistance=3.4;o.maxDistance=10;o.maxPolarAngle=1.6;
+s.add(new THREE.HemisphereLight('#fffaf0','#c7a582',1.5));const k=new THREE.DirectionalLight('#ffffff',2.5);k.position.set(3,5,4);k.castShadow=true;k.shadow.mapSize.set(2048,2048);k.shadow.normalBias=.03;s.add(k);
+const g=new THREE.Mesh(new THREE.CircleGeometry(6,64),new THREE.MeshStandardMaterial({color:'#e2d3b6',roughness:1}));g.rotation.x=-Math.PI/2;g.receiveShadow=true;s.add(g);
+// ---- 形（2通目と同じ数字。高さ1.04、太い所は上から6割、上0.10、底0.62）
+const W=2.1,H=1.04,YM=H*.4,RA=.05,RB=.31;
+const RR=y=>{y=THREE.MathUtils.clamp(y,0,H);return y<=YM?RB+(.5-RB)*Math.sqrt(Math.max(0,1-Math.pow(1-y/YM,2))):RA+(.5-RA)*Math.sqrt(Math.max(0,1-Math.pow((y-YM)/(H-YM),2)))};
+const ss=(a,b,x)=>THREE.MathUtils.smoothstep(x,a,b);
+const FX=.64,FY=1.27,FW=.60; // 顔の幅の半分、まん中の高さ、高さの半分
+const EY=[[-.245,1.37],[.245,1.37]],ER=.165;
+const face=(x,y)=>{const dx=x/FX,dy=(y-FY)/(y>FY?FW*.92:FW*.86);return Math.pow(Math.abs(dx),2.3)+Math.pow(Math.abs(dy),2.3)};
+{// 体の網
+}
+const NA=360,NY=240,pos=[],uv=[],ix=[];
+const ys=[];for(let j=0;j<=NY;j++){const t=j/NY;ys.push(H*(.5-.5*Math.cos(Math.PI*t)))}
+for(let j=0;j<=NY;j++)for(let i=0;i<=NA;i++){const a=(i/NA-.5)*2*Math.PI,y=ys[j],Y=y*W;let R=RR(y)*W;const x=a*1.02;
+ if(Math.abs(a)<1.1){const f=face(x,Y);R-=.05*ss(1.12,.82,f);for(const [ex,ey] of EY){const d=Math.hypot(x-ex,Y-ey)/ER;R+=.045*ss(1.25,.2,d)}const n=Math.hypot(x/.13,(Y-1.17)/.13);R+=.09*ss(1.2,.1,n)}
+ R+=.004*Math.sin(a*9+Y*7)*Math.sin(Y*11-a*5);
+ pos.push(Math.sin(a)*R,Y,Math.cos(a)*R);uv.push(i/NA,Y/(H*W))}
+for(let j=0;j<NY;j++)for(let i=0;i<NA;i++){const a=j*(NA+1)+i,b=a+NA+1;ix.push(a,a+1,b,b,a+1,b+1)}
+const ge=new THREE.BufferGeometry();ge.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));ge.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));ge.setIndex(ix);ge.computeVertexNormals();
+// ---- もよう（筆の絵を1枚描いて、体に巻く）
+const CW=4096,CH=1392,cv=document.createElement('canvas');cv.width=CW;cv.height=CH;const q=cv.getContext('2d');
+const K=CW/(2*Math.PI*1.02),X=x=>CW/2+x*K,Y=y=>CH-(y/(H*W))*CH,KY=CH/(H*W);
+// 筆の1本: 点の列にそって、太さを変えながら引く
+const br=(P,w,col,t0=.15,t1=.05)=>{const cr=new THREE.CatmullRomCurve3(P.map(p=>new THREE.Vector3(p[0],p[1],0))),n=70,L=[],R=[];for(let i=0;i<=n;i++){const t=i/n,p=cr.getPoint(t),d=cr.getTangent(t),h=w*(t<.35?t0+(1-t0)*Math.sin(t/.35*Math.PI/2):t1+(1-t1)*Math.cos((t-.35)/.65*Math.PI/2));L.push([X(p.x-d.y*h),Y(p.y+d.x*h)]);R.push([X(p.x+d.y*h),Y(p.y-d.x*h)])}q.fillStyle=col;q.beginPath();[...L,...R.reverse()].forEach((p,i)=>i?q.lineTo(...p):q.moveTo(...p));q.closePath();q.fill()};
+const two=(P,w,col,a,b)=>{br(P,w,col,a,b);br(P.map(p=>[-p[0],p[1]]),w,col,a,b)};
+const BK='#17120f',GD='#d9a92f',RD='#b51c17';
+let eye=[0,0],wish='家内安全';
+function text(t,x,y,h,col,w=1){// 縦書き
+ const n=[...t].length,z=Math.min(h/n,.27);q.fillStyle=col;q.textAlign='center';q.textBaseline='middle';q.font='900 '+Math.round(z*KY*.98)+'px "Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif';[...t].forEach((m,i)=>{q.save();q.translate(X(x),Y(y-(i-(n-1)/2)*z));q.scale(w,1);if(m==='ー'||m==='〜')q.rotate(Math.PI/2);q.fillText(m,0,0);q.restore()})}
+function paint(){q.fillStyle='#c4201a';q.fillRect(0,0,CW,CH);
+ // 顔の地
+ q.beginPath();for(let i=0;i<=200;i++){const t=i/200*2*Math.PI,cx=Math.cos(t),cy=Math.sin(t),e=2/2.3,px=FX*Math.sign(cx)*Math.pow(Math.abs(cx),e),py=FY+Math.sign(cy)*Math.pow(Math.abs(cy),e)*(cy>0?FW*.92:FW*.86);i?q.lineTo(X(px),Y(py)):q.moveTo(X(px),Y(py))}q.closePath();q.fillStyle='#f4dfc6';q.fill();q.lineWidth=.03*K;q.strokeStyle=GD;q.stroke();
+ // 目
+ EY.forEach(([ex,ey],i)=>{q.beginPath();q.ellipse(X(ex),Y(ey),ER*K,ER*KY,0,0,7);q.fillStyle='#fffdf8';q.fill();q.lineWidth=.02*K;q.strokeStyle=BK;q.stroke();if(eye[i]){q.beginPath();q.ellipse(X(ex),Y(ey-.01),.088*K,.092*KY,.2,0,7);q.fillStyle='#0e0b0a';q.fill()}});
+ // まゆ（鶴）: 太い背、外へ広がる羽、内がわに頭とくちばし
+ two([[.09,1.545],[.2,1.665],[.38,1.72],[.55,1.66]],.062,BK,.35,.4);
+ for(let i=0;i<6;i++){const t=i/5;two([[.30+.05*t,1.71-.012*i],[.50+.06*t,1.70-.05*i],[.665+.01*t,1.60-.066*i]],.03,BK,.5,.05)}
+ two([[.12,1.56],[.075,1.52],[.045,1.455]],.022,BK,.8,.05);
+ two([[.13,1.60],[.24,1.70],[.38,1.755],[.52,1.735]],.010,GD,.3,.3);
+ // ひげ（亀）: 甲らの丸みと、尾の毛
+ two([[.09,1.12],[.2,1.04],[.36,1.02],[.5,1.10],[.56,1.22]],.062,BK,.3,.2);
+ for(let i=0;i<7;i++){const t=i/6;two([[.16+.055*i,1.045-.012*Math.sin(t*3)],[.27+.06*i,.965+.012*i],[.36+.052*i,.90+.052*i]],.026,BK,.5,.05)}
+ two([[.12,1.075],[.24,1.005],[.38,.985],[.5,1.05]],.009,GD,.3,.3);
+ // 鼻と口
+ two([[.0,1.235],[.075,1.20],[.105,1.125],[.05,1.085],[0,1.10]],.013,RD,.5,.5);two([[.035,1.115],[.06,1.125],[.075,1.115]],.012,RD);
+ br([[-.17,.885],[-.08,.93],[0,.915],[.08,.93],[.17,.885]],.03,RD,.2,.2);br([[-.09,.855],[0,.835],[.09,.855]],.018,RD);
+ // 体の金の線
+ two([[.36,.60],[.60,.68],[.80,.92],[.88,1.22],[.80,1.55]],.022,GD,.2,.1);two([[.30,.46],[.62,.52],[.90,.78],[1.02,1.14]],.022,GD,.2,.1);two([[.28,.31],[.60,.34],[.92,.54]],.02,GD,.2,.1);
+ text('福入',0,.44,.52,GD);
+ text(wish,1.32,1.0,1.15,GD,1.0);text('二〇二七年',-1.32,1.0,1.15,GD,1.0);
+ tx.needsUpdate=true}
+const tx=new THREE.CanvasTexture(cv);tx.colorSpace=THREE.SRGBColorSpace;tx.anisotropy=r.capabilities.getMaxAnisotropy();
+const body=new THREE.Mesh(ge,new THREE.MeshPhysicalMaterial({map:tx,roughness:.5,clearcoat:.25,clearcoatRoughness:.45}));body.castShadow=body.receiveShadow=true;s.add(body);paint();
+// ---- 目を入れる（目を押す）
+const rc=new THREE.Raycaster(),pt=new THREE.Vector2();let dn=null;
+r.domElement.addEventListener('pointerdown',e=>dn=[e.clientX,e.clientY]);
+r.domElement.addEventListener('pointerup',e=>{if(!dn||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>8)return;pt.set(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2);rc.setFromCamera(pt,c);const h=rc.intersectObject(body)[0];if(!h)return;const x=(h.uv.x-.5)*2*Math.PI*1.02,y=h.uv.y*H*W;EY.forEach(([a,b],i)=>{if(Math.hypot(x-a,y-b)<ER*1.25){eye[i]^=1;paint();parent.postMessage({me:eye},'*')}})});
+addEventListener('message',e=>{const d=e.data||{};if(typeof d.wish==='string'){wish=[...d.wish].slice(0,8).join('')||'　';paint()}if(d.save){const w=innerWidth,h=innerHeight,pr=r.getPixelRatio(),f=c.fov;r.setPixelRatio(1);r.setSize(1080,1350,false);c.aspect=.8;c.fov=32;c.setViewOffset(1080,1350,0,-40,1080,1350);c.updateProjectionMatrix();r.render(s,c);c.clearViewOffset();const u=r.domElement.toDataURL('image/jpeg',.93);r.setPixelRatio(pr);r.setSize(w,h);c.aspect=w/h;c.fov=f;c.updateProjectionMatrix();r.render(s,c);parent.postMessage({jpg:u},'*')}});
+function fit(){const w=innerWidth,h=innerHeight;r.setSize(w,h);c.aspect=w/h;c.fov=w<h?46:35;c.updateProjectionMatrix()}addEventListener('resize',fit);fit();
+r.setAnimationLoop(()=>{o.update();r.render(s,c)});
+</script>
+</body>
+</html>

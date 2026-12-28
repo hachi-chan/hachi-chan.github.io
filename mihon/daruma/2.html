@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>だるま</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#efe6d4}canvas{display:block;touch-action:none}#t{position:fixed;left:0;right:0;bottom:18px;text-align:center;font:14px sans-serif;color:#75664c}</style>
+<script type="importmap">{"imports":{"three":"../hajime/lib/three.module.min.js","three/addons/":"../hajime/lib/jsm/"}}</script>
+</head>
+<body>
+<div id="t">指で回せます</div>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+const r=new THREE.WebGLRenderer({antialias:true});r.setPixelRatio(Math.min(devicePixelRatio,2));r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;r.toneMapping=THREE.ACESFilmicToneMapping;document.body.appendChild(r.domElement);
+const s=new THREE.Scene();s.background=new THREE.Color('#efe6d4');
+const c=new THREE.PerspectiveCamera(35,1,.1,50);c.position.set(1.2,1.9,5.6);
+const o=new OrbitControls(c,r.domElement);o.target.set(0,1.05,0);o.enableDamping=true;o.enablePan=false;o.minDistance=3.4;o.maxDistance=10;o.maxPolarAngle=1.6;
+s.add(new THREE.HemisphereLight('#fffaf0','#c7a582',1.6));const k=new THREE.DirectionalLight('#ffffff',2.6);k.position.set(3,5,4);k.castShadow=true;k.shadow.mapSize.set(2048,2048);s.add(k);
+const g=new THREE.Mesh(new THREE.CircleGeometry(6,64),new THREE.MeshStandardMaterial({color:'#e2d3b6',roughness:1}));g.rotation.x=-Math.PI/2;g.receiveShadow=true;s.add(g);
+const M=(q,ro=.45)=>new THREE.MeshPhysicalMaterial({color:q,roughness:ro,clearcoat:.4});
+const D=new THREE.Group();s.add(D);
+// 体。横から見た線を1本作って、くるっと回す（高さ=幅の1.04倍、太い所=上から6割、上0.10、底0.62）
+const W=2.1,H=1.04,YM=H*.4,RA=.05,RB=.31,P=[];
+for(let i=0;i<=10;i++)P.push([RB*i/10*.94,.012*(1+Math.cos(Math.PI*i/10))/2]);
+for(let i=0;i<=60;i++){const t=Math.PI/2*i/60;P.push([RB+(.5-RB)*Math.sin(t),YM*(1-Math.cos(t))])}
+for(let i=1;i<=90;i++){const q=i/90;P.push([RA+(.5-RA)*Math.sqrt(Math.max(0,1-q*q)),YM+(H-YM)*q])}
+P.push([0,H]);
+const RR=y=>{y=THREE.MathUtils.clamp(y,0,H);if(y<=YM)return RB+(.5-RB)*Math.sqrt(Math.max(0,1-Math.pow(1-y/YM,2)));return RA+(.5-RA)*Math.sqrt(Math.max(0,1-Math.pow((y-YM)/(H-YM),2)))};
+const body=new THREE.Mesh(new THREE.LatheGeometry(P.map(q=>new THREE.Vector2(q[0]*W,q[1]*W)),128),M('#c8221c'));body.castShadow=body.receiveShadow=true;D.add(body);
+// 体の表面の、向きaと高さvの点（vは、まえの球のときと同じ目もり）
+const on=(u,v,rr=1.055)=>{const y=(.50+v*.62),R=RR(y)*W+(rr-1.05)*1.6;return new THREE.Vector3(Math.sin(u)*R,y*W,Math.cos(u)*R)};
+// 顔は、中まで細かく分けた円を、表面にそわせる
+const patch=(cu,cv,ru,rv,m,rr)=>{const pos=[],ix=[],A=72,B=20;for(let j=0;j<=B;j++)for(let i=0;i<=A;i++){const t=i/A*Math.PI*2,q=j/B,w=on(cu+Math.cos(t)*q*ru,cv+Math.sin(t)*q*rv,rr);pos.push(w.x,w.y,w.z)}
+ for(let j=0;j<B;j++)for(let i=0;i<A;i++){const a=j*(A+1)+i,b=a+A+1;ix.push(a,b,a+1,b,b+1,a+1)}const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));q.setIndex(ix);q.computeVertexNormals();const e=new THREE.Mesh(q,m);e.receiveShadow=true;D.add(e)};
+patch(0,.22,.62,.5,M('#f7ead2',.6),1.058);
+patch(-.25,.3,.15,.15,M('#ffffff',.3),1.064);patch(.25,.3,.15,.15,M('#ffffff',.3),1.064);
+patch(-.25,.3,.07,.07,M('#111111',.2),1.07);
+// 筆の線: 表面にそった、平たい帯。まん中が太く、はしが細い
+const tube=(pts,w,m)=>{const cr=new THREE.CatmullRomCurve3(pts.map(q=>new THREE.Vector3(q[0],q[1],0))),n=48,pos=[],ix=[];for(let i=0;i<=n;i++){const t=i/n,p=cr.getPoint(t),d=cr.getTangent(t),h=w*1.35*(.25+.75*Math.pow(Math.sin(Math.PI*Math.min(1,.12+t*.86)),.6));for(const e of [-1,1]){const g=on(p.x-d.y*h*e,p.y+d.x*h*e,1.068);pos.push(g.x,g.y,g.z)}if(i<n){const a=i*2;ix.push(a,a+1,a+2,a+1,a+3,a+2)}}const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));q.setIndex(ix);q.computeVertexNormals();m.side=THREE.DoubleSide;const e=new THREE.Mesh(q,m);D.add(e)};
+const K=M('#171412',.6),G=M('#d8a93a',.35);
+tube([[-.5,.5],[-.36,.6],[-.2,.58],[-.08,.5]],.045,K);tube([[.5,.5],[.36,.6],[.2,.58],[.08,.5]],.045,K);
+tube([[-.06,.16],[0,.13],[.06,.16]],.022,M('#c98b6a'));
+tube([[-.04,.04],[-.2,.0],[-.36,.04],[-.46,.14]],.04,K);tube([[.04,.04],[.2,.0],[.36,.04],[.46,.14]],.04,K);
+tube([[-.14,-.1],[0,-.13],[.14,-.1]],.026,M('#b3201c'));
+// 金のもよう
+for(const q of [-1,1]){tube([[q*.72,-.1],[q*.62,-.32],[q*.4,-.46],[q*.2,-.42]],.03,G);tube([[q*.9,.1],[q*.86,-.2],[q*.7,-.46],[q*.46,-.6]],.03,G)}
+// 福
+const cv=document.createElement('canvas');cv.width=cv.height=256;const x=cv.getContext('2d');x.fillStyle='#d8a93a';x.font='bold 190px serif';x.textAlign='center';x.textBaseline='middle';x.fillText('福',128,136);const tx=new THREE.CanvasTexture(cv);tx.colorSpace=THREE.SRGBColorSpace;
+{const q=new THREE.PlaneGeometry(2,2,20,20),a=q.attributes.position;for(let i=0;i<a.count;i++){const w=on(a.getX(i)*.24,-.5+a.getY(i)*.24,1.07);a.setXYZ(i,w.x,w.y,w.z)}q.computeVertexNormals();D.add(new THREE.Mesh(q,new THREE.MeshStandardMaterial({map:tx,transparent:true,roughness:.4})))}
+function fit(){const w=innerWidth,h=innerHeight;r.setSize(w,h);c.aspect=w/h;c.fov=w<h?46:35;c.updateProjectionMatrix()}addEventListener('resize',fit);fit();
+r.setAnimationLoop(()=>{o.update();r.render(s,c)});
+</script>
+</body>
+</html>

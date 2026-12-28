@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「なんか変」を、数字に変えるページ</title>
+<meta name="description" content="つまみを動かして、手もとの物と同じ形にすると、AIに渡す直しの文ができます。">
+<meta property="og:title" content="「なんか変」を、数字に変えるページ">
+<meta property="og:description" content="つまみを動かして形を合わせると、AIに渡す直しの文ができます。">
+<meta property="og:image" content="https://hachi-chan.github.io/mihon/katachi/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f2ea;color:#26221c;font:16px/1.7 "Hiragino Sans","Noto Sans JP",sans-serif}
+main{max-width:720px;margin:0 auto;padding:20px 16px 50px}
+h1{font-size:23px;line-height:1.4;margin:0 0 4px}
+p{margin:0 0 10px}
+.q{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 12px}
+.q button{font:inherit;font-size:15px;border:1.5px solid #cfc6b5;border-radius:99px;background:#fff;padding:5px 14px;color:#26221c;cursor:pointer}
+.q button[aria-pressed=true]{background:#26221c;color:#fff;border-color:#26221c}
+.v{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.v>div{background:#fff;border-radius:16px;overflow:hidden;position:relative;aspect-ratio:1}
+.v svg,.v canvas{display:block;width:100%!important;height:100%!important;touch-action:none}
+.v small{position:absolute;left:10px;top:6px;font-size:12.5px;color:#5c554a}
+label{display:grid;grid-template-columns:7.4em 1fr 6.1em;align-items:center;gap:8px;font-size:14.5px;margin:9px 0}
+label b{font-variant-numeric:tabular-nums;text-align:right;font-size:14px;white-space:nowrap}
+input[type=range]{width:100%;height:28px;accent-color:#dc3a12}
+#o{background:#fff;border:1.5px solid #cfc6b5;border-radius:14px;padding:13px 14px;margin:16px 0 10px;font-size:15.5px;line-height:1.75}
+#c{font:inherit;font-weight:700;width:100%;border:0;border-radius:12px;padding:13px;background:#dc3a12;color:#fff;cursor:pointer}
+.n{font-size:13.5px;color:#5c554a;margin-top:12px}
+button:focus-visible,input:focus-visible{outline:3px solid #0f6fc0;outline-offset:2px}
+</style>
+<script type="importmap">{"imports":{"three":"../hajime/lib/three.module.min.js","three/addons/":"../hajime/lib/jsm/"}}</script>
+</head>
+<body>
+<main>
+<h1>「なんか変」を、数字に変える</h1>
+<p>手もとの物を横から見て、つまみで同じ形にすると、AIに渡す文ができます。</p>
+<div class="q" id="q" role="group" aria-label="見本の形"></div>
+<div class="v"><div><svg id="s" viewBox="0 0 200 200" role="img" aria-label="横から見た線"></svg><small>横から見た線</small></div><div id="d"><small>回した形（指で回せます）</small></div></div>
+<div id="l"></div>
+<p id="o"></p>
+<button id="c">この文を写す</button>
+<p class="n">丸い物（くだもの、つぼ、だるま、電球など）に使えます。取っ手やヘタのように、横に出る物は、この文のあとに言葉で足してください。</p>
+</main>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+// 5つの数字。h 高さ÷幅、f 太い所（上から何割）、a 上の幅、b 底の幅、e 上のへこみ（高さの何割）、k すぼまり方（0 丸く、1 くびれて）
+const S=[['h','高さ',.4,2,.01],['f','いちばん太い所',.15,.85,.01],['a','上の幅',0,.9,.01],['b','底の幅',.05,.9,.01],['e','上のへこみ',0,.4,.01],['k','上のすぼまり方',0,1,.01]];
+const N={'だるま':[1.04,.6,.1,.62,0,.12,'#c42a22'],'りんご':[.9,.4,.42,.36,.17,0,'#c9232a'],'みかん':[.76,.5,.12,.34,.04,0,'#ee8a1d'],'洋なし':[1.32,.68,.24,.4,.02,.9,'#b9bd4a'],'たまご':[1.32,.6,0,.05,0,0,'#efe3d0'],'とっくり':[1.9,.68,.3,.56,.04,1,'#7d8f97']};
+const $=i=>document.getElementById(i),v={};
+for(const [i,n,lo,hi,st] of S){const l=document.createElement('label');l.innerHTML='<span>'+n+'</span><input type="range" id="'+i+'" min="'+lo+'" max="'+hi+'" step="'+st+'"><b id="'+i+'v"></b>';$('l').append(l);$(i).oninput=()=>{v[i]=+$(i).value;for(const b of $('q').children)b.ariaPressed='false';put()}}
+let col='#c42a22',name='だるま';
+for(const n in N){const b=document.createElement('button');b.textContent=n;b.onclick=()=>pick(n);$('q').append(b)}
+function pick(n){S.forEach(([i],j)=>{v[i]=N[n][j];$(i).value=v[i]});col=N[n][6];name=n;for(const b of $('q').children)b.ariaPressed=String(b.textContent===n);put()}
+// 横から見た線（中心から外、下から上）
+function line(){const {h,f,a,b,e,k}=v,ym=h*(1-f),ra=a/2,rb=b/2,P=[];
+ for(let i=0;i<=10;i++){const r=rb*i/10*.92;P.push([r,.022*h*Math.min(1,b/.3)*(1+Math.cos(Math.PI*i/10))/2])}
+ for(let i=0;i<=60;i++){const t=Math.PI/2*i/60;P.push([rb+(.5-rb)*Math.sin(t),ym*(1-Math.cos(t))])}
+ const c=Math.min(.05,ra*.8)*k;
+ for(let i=1;i<=80;i++){const q=i/80,y=ym+(h-ym)*q,E=ra+(.5-ra)*Math.sqrt(Math.max(0,1-q*q)),C=ra+(.5-ra)*(1+Math.cos(Math.PI*q))/2;let r=E+(C-E)*k;const u=y-(h-c);if(c>0&&u>0)r=Math.max(0,r-c+Math.sqrt(Math.max(0,c*c-u*u)));P.push([r,y])}
+ const rt=P.at(-1)[0];for(let i=1;i<=24;i++){const r=rt*(1-i/24);P.push([r,h-e*h*(1+Math.cos(Math.PI*r/(rt||1)))/2])}
+ return P}
+const box=$('d'),r=new THREE.WebGLRenderer({antialias:true});r.setPixelRatio(Math.min(devicePixelRatio,2));r.toneMapping=THREE.ACESFilmicToneMapping;box.append(r.domElement);
+const s=new THREE.Scene();s.background=new THREE.Color('#ffffff');const c=new THREE.PerspectiveCamera(26,1,.1,50);c.position.set(0,1.25,3.6);
+const o=new OrbitControls(c,r.domElement);o.enablePan=false;o.enableZoom=false;o.enableDamping=true;o.autoRotate=!matchMedia('(prefers-reduced-motion: reduce)').matches;o.autoRotateSpeed=1.5;
+s.add(new THREE.HemisphereLight('#ffffff','#d8c7ae',2));const k=new THREE.DirectionalLight('#ffffff',2.6);k.position.set(2,3,2.5);s.add(k);
+const mt=new THREE.MeshPhysicalMaterial({roughness:.42,clearcoat:.35,side:THREE.DoubleSide}),ob=new THREE.Mesh(new THREE.BufferGeometry(),mt);s.add(ob);
+const wa=x=>{const n=Math.round(x*10);return n===5?'ちょうど半分':n+'割'};
+function put(){const P=line(),h=v.h;ob.geometry.dispose();ob.geometry=new THREE.LatheGeometry(P.map(q=>new THREE.Vector2(q[0],q[1])),96);mt.color.set(col);o.target.set(0,h/2,0);const z=Math.max(1,h)/1.0;c.position.setLength(3.55*z);
+ // 左の図
+ const m=116/Math.max(1,h),X=x=>100+x*m,Y=y=>172-y*m,ym=h*(1-v.f);const R=P.map(q=>X(q[0]).toFixed(1)+','+Y(q[1]).toFixed(1)),L=P.map(q=>X(-q[0]).toFixed(1)+','+Y(q[1]).toFixed(1)).reverse();
+ const T=(x,y,t,an='middle')=>'<text x="'+x+'" y="'+y+'" font-size="11" text-anchor="'+an+'" fill="#0f6fc0" font-weight="700">'+t+'</text>',G=(x1,y1,x2,y2)=>'<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="#0f6fc0" stroke-width="1.4"/>';
+ $('s').innerHTML='<polygon points="'+R.join(' ')+' '+L.join(' ')+'" fill="'+col+'" fill-opacity=".22" stroke="#26221c" stroke-width="2.2" stroke-linejoin="round"/>'+G(X(-.5),186,X(.5),186)+T(100,198,'幅 1')+G(X(-.5)-9,Y(0),X(-.5)-9,Y(h))+T(X(-.5)-13,Y(h/2)+4,h.toFixed(2),'end')+'<line x1="'+X(-.5)+'" y1="'+Y(ym)+'" x2="'+X(.5)+'" y2="'+Y(ym)+'" stroke="#0f6fc0" stroke-width="1.2" stroke-dasharray="4 3"/>'+T(X(.5)+3,Y(ym)+4,'太い','start')+(v.a>.05?G(X(-v.a/2),Y(h)-7,X(v.a/2),Y(h)-7)+T(100,Y(h)-11,v.a.toFixed(2)):'');
+ const F={h:'幅の'+h.toFixed(2)+'倍',f:'上から'+Math.round(v.f*100)+'%',a:'幅の'+v.a.toFixed(2),b:'幅の'+v.b.toFixed(2),e:Math.round(v.e*100)+'%',k:v.k<.25?'丸く':v.k<.7?'少しくびれて':'くびれて'};for(const [i] of S)$(i+'v').textContent=F[i];
+ $('o').textContent='形を直して。横から見て、高さは幅の'+h.toFixed(2)+'倍。いちばん太い所は、上から'+wa(v.f)+'の高さ。上の幅は、全体の幅の'+(v.a<.05?'ほぼ0（とがらせず、丸く閉じる）':v.a.toFixed(2)+'倍')+'。底の幅は、'+v.b.toFixed(2)+'倍。'+(v.e>=.03?'上のまん中を、高さの'+Math.round(v.e*100)+'%へこませて。':'')+(v.k>=.7?'太い所から上は、首のようにくびれさせて。':v.k>=.25?'太い所から上は、少しくびれさせて。':'')+'角や段を作らず、1本のなめらかな線でつないで。';dirty=1}
+let dirty=1;
+$('c').onclick=async()=>{const t=$('o').textContent;let ok=true;try{await navigator.clipboard.writeText(t)}catch(_){const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();ok=document.execCommand('copy');a.remove()}$('c').textContent=ok?'写しました。AIに貼ってください':'上の文を、長押しで写してください';setTimeout(()=>$('c').textContent='この文を写す',2200)};
+function fit(){const w=box.clientWidth;r.setSize(w,w,false);dirty=1}new ResizeObserver(fit).observe(box);fit();pick('だるま');
+r.setAnimationLoop(()=>{o.update();r.render(s,c)});
+</script>
+</body>
+</html>
