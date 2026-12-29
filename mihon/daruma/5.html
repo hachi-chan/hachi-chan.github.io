@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>だるま（仕上げ）</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#33392f}
+#bg{position:absolute;inset:-40px;background:url(v5/hajime.webp) center/cover;filter:blur(26px) brightness(.72)}
+#w{position:absolute;inset:0;margin:auto;max-width:125vh;overflow:hidden;background:url(v5/hajime.webp) center/cover}
+#w canvas,#ita{position:absolute;left:0;top:0;opacity:0}
+#ita{transform-origin:0 0;max-width:none;user-select:none;-webkit-user-drag:none}
+.ok #w{background:none}.ok #w canvas,.ok #ita{opacity:1}
+#w canvas{cursor:grab}
+</style>
+<script type="importmap">{"imports":{"three":"../hajime/lib/three.module.min.js"}}</script>
+</head>
+<body>
+<div id="bg"></div>
+<div id="w"><img id="ita" src="v5/ita.webp" alt=""></div>
+<script type="module" src="v5/daruma.js"></script>
+</body>
+</html>
