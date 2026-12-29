@@ -15,7 +15,7 @@ void main(){vec2 e=1./R;float w=k(p)*.25+(k(p+vec2(e.x*2.,0.))+k(p-vec2(e.x*2.,0
 vec2 g=vec2(k(p+vec2(e.x*5.,0.))-k(p-vec2(e.x*5.,0.)),k(p+vec2(0.,e.y*5.))-k(p-vec2(0.,e.y*5.)));
 vec3 c=texture2D(S,p+g*.020).rgb;float n=0.;
 for(int i=0;i<4;i++){float f=float(i),z=9.+f*7.;vec2 q=p*vec2(R.x/R.y,1.)*z;q.y-=T*(1.5-f*.12);q.x+=sin(T*.5+f*2.1+q.y*.35)*.35;vec2 d=floor(q);float r=h(d+f*17.3);vec2 c0=vec2(h(d+3.1),h(d+7.7))*.6+.2;n+=step(.52,r)*smoothstep(.105-.012*f,.035,length(fract(q)-c0))*(1.-.16*f);}
-c+=n*.62*W;
+c=mix(c,vec3(.97,.98,1.),min(1.,n)*.80*W);
 vec3 b=texture2D(B,p).rgb*.28;for(int i=0;i<8;i++){float a=float(i)*.7854;b+=texture2D(B,p+vec2(cos(a),sin(a))*.028).rgb*.09;}
 vec2 y=p*R/5.;vec2 yd=floor(y);float s=h(yd),dr=smoothstep(.5,.1,length(fract(y)-.5+.18*(vec2(h(yd+1.7),h(yd+5.3))-.5)))*step(.35,s);
 vec3 f=mix(b,vec3(.82,.865,.93),.56);f*=.985+.020*h(floor(p*R/1.5))+dr*.030*(s-.35);f+=vec3(.10,.055,.015)*smoothstep(.75,0.,length((p-vec2(.10,.12))*vec2(1.,1.3)));
