@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>この部屋の日なた、冬はどうなる？ こぶしの数で見る3Dの部屋</title>
-<meta name="description" content="窓の前で数えたこぶしの数を入れると、昼の日が入らない時期と、1年の日なたが3Dの部屋で見えるページです。">
+<title>この部屋の日なた、冬はどうなる？ こぶしの数で見る、部屋の1年</title>
+<meta name="description" content="窓の前で数えたこぶしの数を入れると、昼の日が入らない時期と、1年の日なたの動きが見えるページです。">
 <meta property="og:title" content="この部屋の日なた、冬はどうなる？">
-<meta property="og:description" content="窓の前で数えたこぶしの数を入れると、昼の日が入らない時期と、1年の日なたが、3Dの部屋で見えます。">
-<meta property="og:image" content="https://hachi-chan.github.io/mihon/hiatari/og.jpg">
+<meta property="og:description" content="窓の前で数えたこぶしの数を入れると、昼の日が入らない時期と、1年の日なたの動きが見えます。">
+<meta property="og:image" content="https://hachi-chan.github.io/mihon/hiatari/og.jpg?v=2">
 <meta name="twitter:card" content="summary_large_image">
 <style>
 *{box-sizing:border-box}
@@ -16,11 +16,13 @@ body{margin:0;background:#fbf7ee;color:#2b2520;font:16px/1.6 "Hiragino Sans","BI
 .w{max-width:640px;margin:0 auto;padding:0 14px}
 h1{font-size:20px;line-height:1.35;margin:0;padding:12px 0 8px}
 p{margin:6px 0}
-#v{position:sticky;top:0;z-index:2;height:min(46vh,440px);overflow:hidden;background:linear-gradient(#b9d3e6,#eaf0ee 62%,#efe9dc)}
-#v canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block;touch-action:pan-y;cursor:grab}
-#tag{position:absolute;left:10px;top:10px;background:#2b2520;color:#fff;border-radius:10px;padding:5px 12px;font-weight:700;font-size:18px;line-height:1.35}
-#tag small{display:block;font-size:13.5px;font-weight:500}
-#go{position:absolute;right:10px;top:10px;padding:8px 12px;font-size:14px}
+#v{position:sticky;top:0;z-index:2;width:100%;max-width:640px;margin:0 auto;aspect-ratio:1000/806;max-height:46vh;overflow:hidden;background:#8d857b}
+#v:not(.ok)::after{content:"部屋の絵を読みこみ中…";position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:15px}
+@media(min-width:680px){#v{border-radius:14px}}
+#v canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block;touch-action:pan-y;cursor:ew-resize}
+#tag{position:absolute;z-index:1;left:10px;top:10px;background:rgba(255,253,247,.95);color:#1f1a15;border-radius:10px;padding:5px 12px;font-weight:800;font-size:18px;line-height:1.35;pointer-events:none}
+#tag small{display:block;font-size:13.5px;font-weight:600;color:#5c5146}
+#go{position:absolute;z-index:1;right:10px;top:10px;padding:8px 12px;font-size:14px}
 button,input{font:inherit;color:inherit}
 button{font-weight:700;border:1px solid #cbbfa8;border-radius:10px;background:#fffdf8;cursor:pointer}
 button[aria-pressed=true]{background:#d9480f;border-color:#d9480f;color:#fff}
@@ -28,6 +30,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #1c6fc4;outline-offse
 #ko{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;margin:14px 0 4px}
 #ko b{font-size:16px}
 .st{display:flex;align-items:center;gap:10px}.st button{width:48px;height:48px;font-size:24px;line-height:1}.st output{min-width:74px;text-align:center;font-size:32px;font-weight:700;font-variant-numeric:tabular-nums}
+#te{font-size:14px;color:#5b5148;margin:8px 0 0}
 #re{font-size:21px;line-height:1.45;font-weight:700;margin:10px 0 2px}#re em{font-style:normal;color:#c2410c}#re span{white-space:nowrap}#why{font-size:15px;margin:2px 0 0}#ca{font-size:14px;color:#5b5148;margin:14px 0 0}
 #ba{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;align-items:end;height:148px;margin:4px 0 0}
 #ba button{border:0;background:none;border-radius:6px;padding:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;font-weight:600;font-size:12.5px;letter-spacing:-.5px;white-space:nowrap;line-height:1.35;text-align:center;font-variant-numeric:tabular-nums}
@@ -45,8 +48,9 @@ footer{padding:12px 0 40px}
 </head>
 <body>
 <div class="w"><h1>この部屋の日なた、冬はどうなる？</h1></div>
-<div id="v"><div id="tag" aria-live="polite"></div><button id="go">▶ 1年を回す</button></div>
+<div id="v"><canvas id="cv" role="img" aria-label="向かいに建物がある部屋。床の日なたが、日付で動く"></canvas><div id="tag" aria-live="polite"></div><button id="go">▶ 1年を回す</button></div>
 <main class="w">
+<p id="te">絵を左右になでると、日付が動く。</p>
 <div id="ko"><b>窓の前で数えた<br>こぶしの数</b><div class="st"><button id="mi" aria-label="へらす">−</button><output id="ku"></output><button id="pl" aria-label="ふやす">＋</button></div></div>
 <p id="re" aria-live="polite"></p>
 <p id="why"></p>
@@ -56,10 +60,9 @@ footer{padding:12px 0 40px}
 <div class="r" id="to" role="group" aria-label="町"></div>
 <details open><summary>こぶしの数え方</summary><ol><li>窓のまん中に立って、真南を見る。方角は、スマホのコンパスで分かる。</li><li>腕をまっすぐのばして、にぎりこぶしの下を、目の高さに合わせる。</li><li>その上に、もう片方のこぶしを重ねていく。向かいの屋根の上まで、いくつ入るか。</li></ol><p class="n">こぶし1つが、約10度。くもりの日でも数えられる。太陽は、少しの間でも、直接見ないこと。</p></details>
 <p class="n">真南を向いた窓で、向かいの建物が横にずっと続いている時の計算です。すき間があれば、朝や夕方に少し日が入ります。ひさし、ベランダ、木、カーテン、くもりの日は入れていません。こぶしがちょうど境目の部屋は、これだけで決めないでください。</p>
-<p class="n">太陽の高さは、日付と町の緯度から計算しています。3Dの部屋は、AIのClaudeが作りました。</p>
+<p class="n">太陽の高さは、日付と町の緯度から計算しています。部屋は写真ではなく、AIのClaudeがプログラムを書いて、無料の3DソフトBlenderで描いた3DCGです。</p>
 </main>
 <footer class="w"></footer>
-<script type="importmap">{"imports":{"three":"../hajime/lib/three.module.min.js"}}</script>
 <script type="module" src="hiatari.js"></script>
 </body>
 </html>
