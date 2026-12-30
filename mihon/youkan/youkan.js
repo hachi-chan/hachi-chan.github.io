@@ -1,4 +1,4 @@
-import{hajime,sub,dot,cross,nor}from'./e.js?v=2';
+import{hajime,LI,sub,dot,cross,nor}from'./e.js?v=2';
 import{SH,MEI,kata,kiru,men3}from'./kata.js?v=1';
 const $=i=>document.getElementById(i),cv=$('c'),ov=$('t'),g=ov.getContext('2d'),RAD=Math.PI/180;
 const IRO=['#e2543a','#2f86d6','#2f9a5c','#c07d14','#8a57c2','#14929b'];
@@ -62,8 +62,10 @@ function mawasu(t){
   if(ugoku||need||!fine||drag)requestAnimationFrame(mawasu);else run=false;
 }
 // 切り口が よく見える向き
+// 窓の映りこみで 切り口が白っぽくなる向きか
+const teri=(c,N,T)=>{const k=2*dot(N,T),R=N.map((x,i)=>k*x-T[i]);return LI.some(L=>{const m=dot(R,L.n);if(m>-.03)return false;const t=dot(sub(L.p,c),L.n)/m,q=sub(c.map((x,i)=>x+R[i]*t),L.p);return Math.abs(dot(q,L.u))<L.h[0]*1.5&&Math.abs(dot(q,L.v))<L.h[1]*1.5})};
 function muki(v0=.93){
-  let b=-1e9,y=yaw,p=pit;const hz=v0<.9;for(let a=0;a<72;a++){const w=a*5*RAD,c=Math.cos(w),s=Math.sin(w),mw=q=>[q[0]*c-q[1]*s,q[0]*s+q[1]*c,q[2]];let ak=0;if(hz){const nn=mw(X.n),h=mw(X.cen[0][6]).map((x,i)=>x+nn[i]*.02);ak=R.E(h,nn,{P:K.PL.map(q=>[...mw(q),q[3]]),Q:[...nn,X.d],G:nn.map(x=>x*HANASU),S:[1,1]},0)[1]}for(const e of [27,33,39,46]){const r=e*RAD,N=[X.n[0]*c-X.n[1]*s,X.n[0]*s+X.n[1]*c,X.n[2]],v=-N[1]*Math.cos(r)+N[2]*Math.sin(r),kk=Math.abs(Math.sin(2*(w-0))),dy=Math.abs(Math.atan2(Math.sin(w-yaw),Math.cos(w-yaw))),q=-Math.pow(v-v0,2)*5+kk*.12-dy*.05-Math.abs(e-(hz?38:33))*.004+Math.min(1.6,ak)*.5;if(q>b){b=q;y=yaw+Math.atan2(Math.sin(w-yaw),Math.cos(w-yaw));p=r}}}
+  let b=-1e9,y=yaw,p=pit;const hz=v0<.9;for(let a=0;a<72;a++){const w=a*5*RAD,c=Math.cos(w),s=Math.sin(w),mw=q=>[q[0]*c-q[1]*s,q[0]*s+q[1]*c,q[2]];let ak=0;if(hz){const nn=mw(X.n),h=mw(X.cen[0][6]).map((x,i)=>x+nn[i]*.02);ak=R.E(h,nn,{P:K.PL.map(q=>[...mw(q),q[3]]),Q:[...nn,X.d],G:nn.map(x=>x*HANASU),S:[1,1]},0)[1]}for(const e of [27,33,39,46]){const r=e*RAD,N=[X.n[0]*c-X.n[1]*s,X.n[0]*s+X.n[1]*c,X.n[2]],v=-N[1]*Math.cos(r)+N[2]*Math.sin(r),kk=Math.abs(Math.sin(2*(w-0))),dy=Math.abs(Math.atan2(Math.sin(w-yaw),Math.cos(w-yaw))),q=-Math.pow(v-v0,2)*5+kk*.12-dy*.05-Math.abs(e-(hz?38:33))*.004+Math.min(1.6,ak)*.5-(!hz&&teri(mw(X.cen[0][6]),N,[0,-Math.cos(r),Math.sin(r)])?.3:0);if(q>b){b=q;y=yaw+Math.atan2(Math.sin(w-yaw),Math.cos(w-yaw));p=r}}}
   mawari={a:[yaw,pit],b:[y,p],t:0,s:Math.max(.35,Math.min(.9,Math.hypot(y-yaw,p-pit)*.6))};vy=0;
 }
 // ---- 切る
