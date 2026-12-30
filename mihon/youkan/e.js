@@ -10,14 +10,14 @@ const FS=`#version 300 es
 precision highp float;precision highp int;precision highp sampler3D;
 out vec4 O;
 uniform vec2 uR;uniform vec3 uC;uniform mat3 uM;uniform float uF;uniform int uAA;
-uniform int uN;uniform vec4 uP[6];uniform float uK[6];uniform vec4 uQ;uniform int uCut;uniform vec3 uG;uniform ivec2 uS;
+uniform int uN;uniform vec4 uP[6];uniform float uK[6];uniform vec4 uQ;uniform int uCut;uniform vec3 uG,uO;uniform mat3 uH;uniform ivec2 uS;
 uniform vec3 uE[14],uB[14];uniform mat3 uT;uniform float uYaw;uniform vec3 uPl;
 uniform vec3 uLp[4],uLu[4],uLv[4],uLn[4],uLr[4];uniform vec2 uLh[4];
 uniform sampler3D uNz,uLut;uniform sampler2D uSen,uKi;
 const float PI=3.14159265;const vec3 SORA=vec3(.80,.88,1.)*.16;
 vec4 nz(vec3 p){vec4 v=texture(uNz,p/16.);return vec4((v.xyz-.5)*3.,v.w);}
 void hasami(vec3 o,vec3 d,int k,out float a,out float b){
-  a=-1e4;b=1e4;if(k==1)o-=uG;
+  a=-1e4;b=1e4;if(k==1){o=uH*(o-uG);d=uH*d;}
   for(int i=0;i<uN;i++){float m=dot(uP[i].xyz,d),c=uP[i].w-dot(uP[i].xyz,o);if(m>1e-5)b=min(b,c/m);else if(m<-1e-5)a=max(a,c/m);else if(c<0.)b=min(b,-1e3);}
   if(uCut==1){float s=k==1?-1.:1.,m=s*dot(uQ.xyz,d),c=s*(uQ.w-dot(uQ.xyz,o));if(m>1e-5)b=min(b,c/m);else if(m<-1e-5)a=max(a,c/m);else if(c<0.)b=min(b,-1e3);}
 }
@@ -31,15 +31,15 @@ vec4 kata(vec3 p,int k,out float kc){
 }
 float ataru(vec3 o,vec3 d,int k,out vec4 nd,out float kc){
   float a,b;hasami(o,d,k,a,b);if(b<max(a,0.))return -1.;
-  float t=max(a,0.);vec3 g=k==1?uG:vec3(0);
-  for(int i=0;i<18;i++){nd=kata(o+d*t-g,k,kc);if(nd.w<.0012)return t;t+=nd.w;if(t>b)return -1.;}
-  return nd.w<.006?t:-1.;
+  if(k==1){o=uH*(o-uG);d=uH*d;}float t=max(a,0.);bool y=false;
+  for(int i=0;i<18;i++){nd=kata(o+d*t,k,kc);if(nd.w<.0012){y=true;break;}t+=nd.w;if(t>b)return -1.;}
+  if(!y&&nd.w>=.006)return -1.;if(k==1)nd.xyz=nd.xyz*uH;return t;
 }
 float fukasa(vec3 p,int k){
-  if(k==1)p-=uG;float m=1e3;for(int i=0;i<uN;i++)m=min(m,uP[i].w-dot(uP[i].xyz,p));if(uCut==1)m=min(m,(k==1?-1.:1.)*(uQ.w-dot(uQ.xyz,p)));return m;
+  if(k==1)p=uH*(p-uG);float m=1e3;for(int i=0;i<uN;i++)m=min(m,uP[i].w-dot(uP[i].xyz,p));if(uCut==1)m=min(m,(k==1?-1.:1.)*(uQ.w-dot(uQ.xyz,p)));return m;
 }
 float kage(vec3 o,vec3 l,float w){
-  float s=1.;o.z+=.012;for(int k=0;k<2;k++){if(uS[k]==0)continue;vec3 c=vec3(0,0,1.05)+(k==1?uG:vec3(0))-o;float t=dot(c,l);if(t<-1.9||length(c-l*t)>1.95+w*max(t,0.))continue;
+  float s=1.;o.z+=.012;for(int k=0;k<2;k++){if(uS[k]==0)continue;vec3 c=(k==1?uG+vec3(0,0,1.05)*uH:vec3(0,0,1.05))-o;float t=dot(c,l);if(t<-1.9||length(c-l*t)>1.95+w*max(t,0.))continue;
     float a,b;hasami(o,l,k,a,b);if(b<-900.)continue;t=clamp(.5*(a+b),0.,1e3);if(b<0.)t=0.;float e=w*t+.018;s*=1.-smoothstep(-e,e,fukasa(o+l*t,k)-.012);}
   return s;
 }
@@ -53,32 +53,33 @@ vec3 tsuya(vec3 p,vec3 r,float a){
 vec3 hikari(vec3 p,vec3 n,bool yo){
   vec3 e=vec3(0);
   for(int i=0;i<4;i++){int N=3;float A=4.*uLh[i].x*uLh[i].y/float(N*N),f=0.,sp=uLh[i].x/float(N)/length(uLp[i]-p);
-    for(int a=0;a<N;a++)for(int b=0;b<N;b++){vec2 q=(vec2(a,b)+.5)/float(N)*2.-1.;vec3 l=uLp[i]+uLu[i]*q.x*uLh[i].x+uLv[i]*q.y*uLh[i].y-p;float d2=dot(l,l);l/=sqrt(d2);float c=max(dot(n,l),0.)*max(-dot(uLn[i],l),0.)/d2*A;if(yo)c*=kage(p,l,sp*1.7);f+=c;}
+    for(int a=0;a<N;a++)for(int b=0;b<N;b++){vec2 q=(vec2(a,b)+.5)/float(N)*2.-1.;vec3 l=uLp[i]+uLu[i]*q.x*uLh[i].x+uLv[i]*q.y*uLh[i].y-p;float d2=dot(l,l);l/=sqrt(d2);float c=max(dot(n,l),0.)*max(-dot(uLn[i],l),0.)/d2*A;if(yo)c*=kage(p+uO,l,sp*1.7);f+=c;}
     e+=uLr[i]*f;}
   float ao=1.;
-  if(yo){ao=0.;for(int i=0;i<6;i++){float t=float(i)*1.0472+.3;vec3 l=normalize(vec3(cos(t),sin(t),i%2==0?.55:1.3));ao+=kage(p,l,.42);}ao=.12+.88*ao/6.;}
+  if(yo){ao=0.;for(int i=0;i<6;i++){float t=float(i)*1.0472+.3;vec3 l=normalize(vec3(cos(t),sin(t),i%2==0?.55:1.3));ao+=kage(p+uO,l,.42);}ao=.12+.88*ao/6.;}
   return e+PI*SORA*(.5+.5*n.z)*ao;
 }
 vec3 yokan(vec3 p,vec3 v,vec4 nd,float kc,int k){
-  vec3 g=k==1?uG:vec3(0),q=uT*(p-g),n=nd.xyz,x=vec3(q.x*.8+q.y*.6,q.y*.8-q.x*.6,q.z)+q.yzx*.13;
+  vec3 L=k==1?uH*(p-uG):p,n=nd.xyz,nL=k==1?uH*n:n,q=uT*L,x=vec3(q.x*.8+q.y*.6,q.y*.8-q.x*.6,q.z)+q.yzx*.13;
   vec3 col=mix(vec3(.108,.034,.023),vec3(.185,.063,.043),kc);
   float a=nz(x*34.).w*.72+nz(x*61.+5.).w*.28,b=textureLod(uNz,(x*27.+3.3)/16.,0.).w,c=nz(x*1.75+1.).w;
   col=mix(col,vec3(.040,.012,.009),.16*smoothstep(.56,.76,a));col=mix(col,vec3(.42,.25,.17),.62*smoothstep(.915,.96,b));col=mix(col,vec3(.085,.026,.018),.22*smoothstep(.3,.7,c));
   // でこぼこ
   vec3 h=.0105*nz(x*3.).xyz+.0055*nz(x*12.).xyz;
-  if(uCut==1){float s=k==1?-1.:1.;vec3 cn=s*uQ.xyz,dn=vec3(0,0,-1.)+cn.z*cn;dn=length(dn)<.05?vec3(1,0,0):normalize(dn);vec3 sd=cross(cn,dn);vec3 w=p-g;vec4 z1=nz(vec3(dot(w,dn)*.35,dot(w,sd)*10.7,3.)),z2=nz(vec3(dot(w,dn)*.7+4.,dot(w,sd)*23.,7.));h=(transpose(uT)*h)+kc*sd*(.012*z1.y+.011*z2.y);col*=1.+kc*.10*(z1.w-.5);}else h=transpose(uT)*h;
+  if(uCut==1){float s=k==1?-1.:1.;vec3 cn=s*uQ.xyz,dn=vec3(0,0,-1.)+cn.z*cn;dn=length(dn)<.05?vec3(1,0,0):normalize(dn);vec3 sd=cross(cn,dn);vec3 w=L;vec4 z1=nz(vec3(dot(w,dn)*.35,dot(w,sd)*10.7,3.)),z2=nz(vec3(dot(w,dn)*.7+4.,dot(w,sd)*23.,7.));h=(transpose(uT)*h)+kc*sd*(.012*z1.y+.011*z2.y);col*=1.+kc*.10*(z1.w-.5);}else h=transpose(uT)*h;
+  if(k==1)h=h*uH;
   vec3 m=normalize(n-(h-n*dot(h,n)));
   // しみこんで出てくる光: 近い面ほど、よくまざる。赤がいちばん遠くまで
-  vec3 E=vec3(0),W=vec3(0),B=vec3(0),L=p-g;float ws=0.;const vec3 SG=vec3(17.,34.,46.),TI=vec3(1.1,.36,.27);
-  for(int i=0;i<uN;i++){float al=pow(max(dot(n,uP[i].xyz),0.),6.);vec3 w=exp(-max(uP[i].w-dot(uP[i].xyz,L),0.)*SG);E+=al*uE[k*7+i];ws+=al;W+=(1.-min(al,1.))*w*max(uE[k*7+i]-2.3,0.);B+=al*uB[k*7+i];}
-  if(uCut==1){float s=k==1?-1.:1.,al=pow(max(dot(n,s*uQ.xyz),0.),6.);vec3 w=exp(-abs(uQ.w-dot(uQ.xyz,L))*SG);E+=al*uE[k*7+6];ws+=al;W+=(1.-min(al,1.))*w*max(uE[k*7+6]-2.3,0.);B+=al*uB[k*7+6];}
+  vec3 E=vec3(0),W=vec3(0),B=vec3(0);float ws=0.;const vec3 SG=vec3(17.,34.,46.),TI=vec3(1.1,.36,.27);
+  for(int i=0;i<uN;i++){float al=pow(max(dot(nL,uP[i].xyz),0.),6.);vec3 w=exp(-max(uP[i].w-dot(uP[i].xyz,L),0.)*SG);E+=al*uE[k*7+i];ws+=al;W+=(1.-min(al,1.))*w*max(uE[k*7+i]-2.3,0.);B+=al*uB[k*7+i];}
+  if(uCut==1){float s=k==1?-1.:1.,al=pow(max(dot(nL,s*uQ.xyz),0.),6.);vec3 w=exp(-abs(uQ.w-dot(uQ.xyz,L))*SG);E+=al*uE[k*7+6];ws+=al;W+=(1.-min(al,1.))*w*max(uE[k*7+6]-2.3,0.);B+=al*uB[k*7+6];}
   E=E/max(ws,.05)+W*TI;B/=max(ws,.05);
   float nl=1.+.55*dot(m-n,vec3(-.62,-.1,.62));
   vec3 o=col*E*.62/PI*nl;
   // 表のつや
   float ru=mix(.05,.15,kc)*(.75+.5*nz(x*4.).w),nv=max(dot(m,-v),.02),F=.030+.97*pow(1.-nv,5.)*(1.-ru*2.);vec3 r=reflect(v,m);
   F=mix(.03,F,smoothstep(.0,.16,p.z));float dn=smoothstep(.16,-.10,r.z),t=p.z/max(-r.z,.05);vec3 en=mix(mix(vec3(.13,.14,.155),vec3(.034,.036,.034),smoothstep(-.1,.35,r.y)),(B*.85+.34)*mix(.45,1.,smoothstep(0.,1.,t)),dn);
-  return o+F*(en+tsuya(p,r,ru));
+  return o+F*(en+tsuya(p-uO,r,ru));
 }
 vec3 sen(vec2 p,float r,float bias){float a=atan(p.y,p.x)-uYaw,u=a/6.2831853;float v=(r-4.)/(6.048-4.);if(v<0.)return vec3(.80,.822,.815);
   float s=6.2831853*r,w=fwidth(p.x)+fwidth(p.y);float l=log2(max(w/s*2048.,.5))+bias;float x=textureLod(uSen,vec2(u,v),l).r;return mix(vec3(.80,.822,.815),vec3(.011,.042,.225),x);}
@@ -86,8 +87,8 @@ vec3 iro(vec3 o,vec3 d){
   float T=1e5;vec4 nd,md;float kc,mc;int K=-1;
   for(int k=0;k<2;k++){if(uS[k]==0)continue;float t=ataru(o,d,k,md,mc);if(t>0.&&t<T){T=t;nd=md;kc=mc;K=k;}}
   if(K>=0)return yokan(o+d*T,d,nd,kc,K);
-  // 皿
-  vec3 p=o-d*o.z/d.z;float r=length(p.xy);const float A0=4.28,B0=6.,ZF=.58,ZT=-.18;
+  // 皿（かたまり2つの まん中が、皿のまん中）
+  o-=uO;vec3 p=o-d*o.z/d.z;float r=length(p.xy);const float A0=4.28,B0=6.,ZF=.58,ZT=-.18;
   float te=(ZF-o.z)/d.z;vec2 e=(o+d*te).xy;float re=length(e);
   if(re<B0+.07){
     vec3 n=vec3(0,0,1);float bl=0.;
@@ -138,14 +139,14 @@ export async function hajime(cv,B){
   LI.forEach((L,i)=>{g.uniform3fv(u(`uLp[${i}]`),L.p);g.uniform3fv(u(`uLu[${i}]`),L.u);g.uniform3fv(u(`uLv[${i}]`),L.v);g.uniform3fv(u(`uLn[${i}]`),L.n);g.uniform3fv(u(`uLr[${i}]`),L.r);g.uniform2fv(u(`uLh[${i}]`),L.h)});
   // 面ごとの明るさ（光・空・皿の照り返し。もう1つの かたまりの かげも）
   const SO=[.8,.88,1].map(x=>x*.16);
-  const hits=(o,d,S,k)=>{let a=0,b=1e4;const q=k?sub(o,S.G):o,T=[...S.P,...(S.Q?[k?S.Q.map(x=>-x):S.Q]:[])];for(const[x,y,z,w]of T){const m=x*d[0]+y*d[1]+z*d[2],c=w-x*q[0]-y*q[1]-z*q[2];if(m>1e-6)b=Math.min(b,c/m);else if(m<-1e-6)a=Math.max(a,c/m);else if(c<0)return false}return b>a+1e-4};
-  const E=(p,n,S,not)=>{const e=[0,0,0];for(const L of LI){const A=4*L.h[0]*L.h[1]/9;for(let i=-1;i<2;i++)for(let j=-1;j<2;j++){const q=[0,1,2].map(t=>L.p[t]+L.u[t]*i*.667*L.h[0]+L.v[t]*j*.667*L.h[1]-p[t]),r=Math.hypot(...q),l=q.map(x=>x/r),c=Math.max(0,dot(n,l))*Math.max(0,-dot(L.n,l))/r/r*A;if(!c)continue;let s=1;for(let k=0;k<2;k++)if(S.S[k]&&k!==not&&hits(p,l,S,k))s=0;for(let t=0;t<3;t++)e[t]+=L.r[t]*c*s}}return e};
+  const hits=(o,d,S,k)=>{let a=0,b=1e4;const q=k?S.H.map(r=>dot(r,sub(o,S.G))):o;if(k)d=S.H.map(r=>dot(r,d));const T=[...S.P,...(S.Q?[k?S.Q.map(x=>-x):S.Q]:[])];for(const[x,y,z,w]of T){const m=x*d[0]+y*d[1]+z*d[2],c=w-x*q[0]-y*q[1]-z*q[2];if(m>1e-6)b=Math.min(b,c/m);else if(m<-1e-6)a=Math.max(a,c/m);else if(c<0)return false}return b>a+1e-4};
+  const E=(p,n,S,not)=>{const e=[0,0,0];for(const L of LI){const A=4*L.h[0]*L.h[1]/9;for(let i=-1;i<2;i++)for(let j=-1;j<2;j++){const q=[0,1,2].map(t=>L.p[t]+S.O[t]+L.u[t]*i*.667*L.h[0]+L.v[t]*j*.667*L.h[1]-p[t]),r=Math.hypot(...q),l=q.map(x=>x/r),c=Math.max(0,dot(n,l))*Math.max(0,-dot(L.n,l))/r/r*A;if(!c)continue;let s=1;for(let k=0;k<2;k++)if(S.S[k]&&k!==not&&hits(p,l,S,k))s=0;for(let t=0;t<3;t++)e[t]+=L.r[t]*c*s}}return e};
   const me=(S,k,n,c)=>{const e=E(c,n,S,k),sk=.5+.5*n[2],dn=1-sk;let bb=[0,0,0];for(let t=0;t<3;t++)e[t]+=Math.PI*SO[t]*sk;
     if(dn>.02){let s=[0,0,0],w=0;const az=Math.atan2(n[1],n[0]),h=Math.hypot(n[0],n[1]);for(const d of [.35,1.1,2.4])for(const a of [-.8,0,.8]){const q=[c[0]+Math.cos(az+a)*d*h,c[1]+Math.sin(az+a)*d*h,.001],v=E(q,[0,0,1],S,-1);for(let t=0;t<3;t++)s[t]+=v[t];w++}bb=s.map((x,t)=>(x/w+Math.PI*SO[t]*.6)*.81/Math.PI);for(let t=0;t<3;t++)e[t]+=bb[t]*Math.PI*dn*.92}return[e,bb]};
   const oku=(i,[e,b])=>{g.uniform3fv(u(`uE[${i}]`),e);g.uniform3fv(u(`uB[${i}]`),b)};
-  return{g,E,kaku(S){ // S: {W,H,C,M,F,AA,P,K,Q,G,S,T,yaw,cen}
-    g.viewport(0,0,S.W,S.H);g.uniform2f(u('uR'),S.W,S.H);g.uniform3fv(u('uC'),S.C);g.uniformMatrix3fv(u('uM'),false,S.M.flat());g.uniform1f(u('uF'),S.F);g.uniform1i(u('uAA'),S.AA);
-    g.uniform1i(u('uN'),S.P.length);S.P.forEach((p,i)=>{g.uniform4fv(u(`uP[${i}]`),p);g.uniform1f(u(`uK[${i}]`),S.K[i])});g.uniform1i(u('uCut'),S.Q?1:0);g.uniform4fv(u('uQ'),S.Q||[0,0,1,9]);g.uniform3fv(u('uG'),S.G);g.uniform2iv(u('uS'),S.S);g.uniformMatrix3fv(u('uT'),false,S.T.flat());g.uniform1f(u('uYaw'),S.yaw);
-    const b=E([0,0,0],[0,0,1],{...S,S:[0,0]},-1);g.uniform3fv(u('uPl'),b.map((x,t)=>(x+Math.PI*SO[t])*.81/Math.PI));
-    for(let k=0;k<2;k++){if(!S.S[k])continue;S.P.forEach((p,i)=>{const c=S.cen[k][i];oku(k*7+i,c?me(S,k,p.slice(0,3),k?c.map((x,t)=>x+S.G[t]):c):[[0,0,0],[0,0,0]])});if(S.Q){const n=S.Q.slice(0,3).map(x=>k?-x:x),c=S.cen[k][6];oku(k*7+6,me(S,k,n,(k?c.map((x,t)=>x+S.G[t]):c).map((x,t)=>x+n[t]*.02)))}}
+  return{g,E,kaku(S){ // S: {W,Ht,C,M,F,AA,P,K,Q,G,H,O,S,T,yaw,cen} 2つめの かたまり: もとの場所 = H×(いまの場所−G)
+    g.viewport(0,0,S.W,S.Ht);g.uniform2f(u('uR'),S.W,S.Ht);g.uniform3fv(u('uC'),S.C);g.uniformMatrix3fv(u('uM'),false,S.M.flat());g.uniform1f(u('uF'),S.F);g.uniform1i(u('uAA'),S.AA);
+    g.uniform1i(u('uN'),S.P.length);S.P.forEach((p,i)=>{g.uniform4fv(u(`uP[${i}]`),p);g.uniform1f(u(`uK[${i}]`),S.K[i])});g.uniform1i(u('uCut'),S.Q?1:0);g.uniform4fv(u('uQ'),S.Q||[0,0,1,9]);g.uniform3fv(u('uG'),S.G);g.uniform3fv(u('uO'),S.O);g.uniformMatrix3fv(u('uH'),false,[0,1,2].flatMap(i=>S.H.map(r=>r[i])));g.uniform2iv(u('uS'),S.S);g.uniformMatrix3fv(u('uT'),false,S.T.flat());g.uniform1f(u('uYaw'),S.yaw);
+    const so=v=>[0,1,2].map(i=>S.H.reduce((t,r,j)=>t+r[i]*v[j],0)),oki=c=>so(c).map((x,t)=>x+S.G[t]),b=E([0,0,0],[0,0,1],{...S,S:[0,0]},-1);g.uniform3fv(u('uPl'),b.map((x,t)=>(x+Math.PI*SO[t])*.81/Math.PI));
+    for(let k=0;k<2;k++){if(!S.S[k])continue;S.P.forEach((p,i)=>{const c=S.cen[k][i];oku(k*7+i,c?me(S,k,k?so(p.slice(0,3)):p.slice(0,3),k?oki(c):c):[[0,0,0],[0,0,0]])});if(S.Q){const m=S.Q.slice(0,3),n=k?so(m.map(x=>-x)):m,c=S.cen[k][6];oku(k*7+6,me(S,k,n,(k?oki(c):c).map((x,t)=>x+n[t]*.02)))}}
     g.drawArrays(g.TRIANGLES,0,3)}}}
