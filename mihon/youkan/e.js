@@ -143,7 +143,7 @@ export async function hajime(cv,B){
   const me=(S,k,n,c)=>{const e=E(c,n,S,k),sk=.5+.5*n[2],dn=1-sk;let bb=[0,0,0];for(let t=0;t<3;t++)e[t]+=Math.PI*SO[t]*sk;
     if(dn>.02){let s=[0,0,0],w=0;const az=Math.atan2(n[1],n[0]),h=Math.hypot(n[0],n[1]);for(const d of [.35,1.1,2.4])for(const a of [-.8,0,.8]){const q=[c[0]+Math.cos(az+a)*d*h,c[1]+Math.sin(az+a)*d*h,.001],v=E(q,[0,0,1],S,-1);for(let t=0;t<3;t++)s[t]+=v[t];w++}bb=s.map((x,t)=>(x/w+Math.PI*SO[t]*.6)*.81/Math.PI);for(let t=0;t<3;t++)e[t]+=bb[t]*Math.PI*dn*.92}return[e,bb]};
   const oku=(i,[e,b])=>{g.uniform3fv(u(`uE[${i}]`),e);g.uniform3fv(u(`uB[${i}]`),b)};
-  return{g,kaku(S){ // S: {W,H,C,M,F,AA,P,K,Q,G,S,T,yaw,cen}
+  return{g,E,kaku(S){ // S: {W,H,C,M,F,AA,P,K,Q,G,S,T,yaw,cen}
     g.viewport(0,0,S.W,S.H);g.uniform2f(u('uR'),S.W,S.H);g.uniform3fv(u('uC'),S.C);g.uniformMatrix3fv(u('uM'),false,S.M.flat());g.uniform1f(u('uF'),S.F);g.uniform1i(u('uAA'),S.AA);
     g.uniform1i(u('uN'),S.P.length);S.P.forEach((p,i)=>{g.uniform4fv(u(`uP[${i}]`),p);g.uniform1f(u(`uK[${i}]`),S.K[i])});g.uniform1i(u('uCut'),S.Q?1:0);g.uniform4fv(u('uQ'),S.Q||[0,0,1,9]);g.uniform3fv(u('uG'),S.G);g.uniform2iv(u('uS'),S.S);g.uniformMatrix3fv(u('uT'),false,S.T.flat());g.uniform1f(u('uYaw'),S.yaw);
     const b=E([0,0,0],[0,0,1],{...S,S:[0,0]},-1);g.uniform3fv(u('uPl'),b.map((x,t)=>(x+Math.PI*SO[t])*.81/Math.PI));
