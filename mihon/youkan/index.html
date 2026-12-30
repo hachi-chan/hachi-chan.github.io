@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ようかんを1回切ると、何角形？</title>
+<meta name="description" content="指で回せる3Dのようかん。切る場所を選ぶと、切り口が三角形にも、六角形にもなります。">
+<meta property="og:title" content="ようかんを1回切ると、何角形？">
+<meta property="og:description" content="指で回せる3Dのようかん。切る場所を選ぶと、切り口が三角形にも、六角形にもなります。">
+<meta property="og:image" content="https://hachi-chan.github.io/mihon/youkan/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f2ea;color:#26221c;font:16px/1.7 "Hiragino Sans","Noto Sans JP",sans-serif}
+main{max-width:620px;margin:0 auto;padding:16px 16px 48px}
+h1{font-size:23px;line-height:1.4;margin:0 0 2px}
+p{margin:0 0 10px}
+#d{position:relative;aspect-ratio:1/1;border-radius:18px;overflow:hidden;background:#dcdcd9;margin:10px 0 8px}
+#d canvas{position:absolute;inset:0;display:block;width:100%;height:100%}
+#c{opacity:0;transition:opacity .35s}#d.ok #c{opacity:1}
+#t{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#h{position:absolute;right:11px;top:11px;border-radius:99px;padding:5px 14px;font-weight:700;font-size:15px;background:rgba(255,255,255,.9);pointer-events:none;transition:opacity .4s}
+#h i{display:inline-block;font-style:normal;animation:h 1.5s ease-in-out infinite}#h.y{opacity:0}
+@keyframes h{50%{transform:translateX(5px)}}
+@media(prefers-reduced-motion:reduce){#h i{animation:none}}
+#a{position:absolute;left:14px;top:9px;pointer-events:none;line-height:1.25;text-shadow:0 0 5px #fff,0 0 9px #fff,0 0 14px #fff}
+#kaku{font-size:31px;font-weight:800;color:#a8321c}
+#toku{font-size:15px;font-weight:700;color:#a8321c;margin-left:8px}
+#kazu{display:block;font-size:14.5px;font-weight:700}
+#men{display:flex;flex-wrap:wrap;gap:4px 12px;list-style:none;margin:0 0 8px;padding:0;font-size:15px;min-height:27px}
+#men i{display:inline-block;width:22px;height:22px;line-height:22px;border-radius:50%;text-align:center;color:#fff;font-style:normal;font-weight:800;font-size:13px;margin-right:4px}
+button,select{font:inherit;color:inherit}
+.q{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.q button{font-size:15px;border:1.5px solid #cfc6b5;border-radius:99px;background:#fff;padding:7px 14px;min-height:42px;cursor:pointer}
+.g{display:flex;margin:0 0 12px;border:1.5px solid #26221c;border-radius:12px;overflow:hidden}
+.g button{flex:1;border:0;background:#fff;padding:9px 4px;min-height:44px;font-size:15px;font-weight:700;cursor:pointer}
+.g button+button{border-left:1.5px solid #26221c}
+.q button[aria-pressed=true],.g button[aria-pressed=true]{background:#26221c;color:#fff;border-color:#26221c}
+button:disabled{opacity:.4;cursor:default}
+label.z{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:12px;font-size:15px;font-weight:700;margin:0 0 10px}
+input[type=range]{width:100%;height:34px;accent-color:#a8321c;margin:0}
+#er{width:100%;border:0;border-radius:12px;background:#a8321c;color:#fff;font-weight:700;font-size:17px;min-height:50px;cursor:pointer;margin:0 0 6px}
+#er[aria-pressed=true]{background:#fff;color:#26221c;box-shadow:inset 0 0 0 1.5px #26221c}
+#msg{min-height:1.7em;font-size:14.5px;color:#a8321c;font-weight:700;margin:0}
+h2{font-size:15px;margin:2px 0 6px}
+details{font-size:15px;margin:2px 0 12px}summary{cursor:pointer;padding:6px 0}
+.s{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+select{width:100%;min-height:44px;border:1.5px solid #cfc6b5;border-radius:10px;background:#fff;padding:4px 6px;font-size:15px}
+.n{font-size:13.5px;color:#5c554a;margin-top:12px}
+@media(min-width:900px){main{max-width:1060px;display:grid;grid-template-columns:minmax(0,1fr) 380px;column-gap:28px;align-content:start;padding-top:24px}main>*{grid-column:2}#d{grid-column:1;grid-row:1/span 14;align-self:start;margin:0;width:min(100%,calc(100vh - 48px))}}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,#t:focus-visible{outline:3px solid #0f6fc0;outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+<h1>ようかんを1回切ると、何角形？</h1>
+<p>切る場所で、切り口の形が変わります。数字は、包丁が通った面です。</p>
+<div id="d"><canvas id="c" aria-hidden="true"></canvas><canvas id="t" tabindex="0" role="img" aria-label="四角いようかん。指でなぞるか、矢印のキーで回ります"></canvas><div id="a" role="status"><b id="kaku"></b><span id="toku"></span><span id="kazu"></span></div><div id="h" aria-hidden="true">なぞる <i>→</i></div></div>
+<ul id="men" aria-label="包丁が通った面"></ul>
+<label class="z" for="zu"><span>切る場所を、ずらす</span><input type="range" id="zu"></label>
+<div class="g" id="mi" role="group" aria-label="手前のかたまり"><button type="button" data-m="doke">手前をどける</button><button type="button" data-m="hanasu">少しはなす</button><button type="button" data-m="kuttsuku">くっつける</button></div>
+<h2>この形を出す</h2>
+<div class="q" id="rei" role="group" aria-label="切り方の見本"></div>
+<button type="button" id="er" aria-pressed="false">点を3つ選んで、切る</button>
+<p id="msg" role="alert"></p>
+<div class="g" id="ka" role="group" aria-label="切る物の形"><button type="button" data-k="立方体">立方体</button><button type="button" data-k="三角柱">三角柱</button><button type="button" data-k="四角すい">四角すい</button></div>
+<details><summary>点を、名前で選ぶ</summary><div class="s"><select id="p0" aria-label="1つめの点"></select><select id="p1" aria-label="2つめの点"></select><select id="p2" aria-label="3つめの点"></select></div></details>
+<p class="n">包丁が、ようかんの辺にぴったり沿った所は、その辺を1つと数えます。ようかんとお皿は写真ではなく、その場で計算して描いた3DCGです。</p>
+</main>
+<script type="module" src="youkan.js?v=1"></script>
+</body>
+</html>
