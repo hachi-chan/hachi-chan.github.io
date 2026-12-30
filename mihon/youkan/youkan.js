@@ -37,7 +37,7 @@ function ji(k){
   // 角の名前（画面の上で、まん中から外へずらす）
   const mc=utsu([0,0,K.mid[2]],k);
   for(const v in K.V){const p=K.V[v],up=X&&dot(X.n,p)-X.d>1e-6,go=up&&mie?gap:0;if(up&&!mie&&mode!=='doke')continue;const w=rz(p).map((x,i)=>x+(nn?nn[i]*go:0)),e=nor(sub(w,rz([0,0,K.mid[2]])));
-    if(!(up&&!mie)&&kakure(w.map((x,i)=>x+e[i]*.05),k))continue;const z=utsu(w,k),mm=go?utsu([0,0,K.mid[2]].map((x,i)=>x+nn[i]*go),k):mc;let dx=z[0]-mm[0],dy=z[1]-mm[1],l=Math.hypot(dx,dy);if(l<fs*1.2){dx=.75;dy=-.66;l=1}let a=z[0]+dx/l*fs*1.15,b=z[1]+dy/l*fs*1.15;
+    const wo=w.map((x,i)=>x+e[i]*.05);if(up&&!mie?naka(wo,k,0):kakure(wo,k))continue;if(up&&mie&&mode==='doke'&&gap>.8)continue;const z=utsu(w,k),mm=go?utsu([0,0,K.mid[2]].map((x,i)=>x+nn[i]*go),k):mc;let dx=z[0]-mm[0],dy=z[1]-mm[1],l=Math.hypot(dx,dy);if(l<fs*1.2){dx=.75;dy=-.66;l=1}let a=z[0]+dx/l*fs*1.15,b=z[1]+dy/l*fs*1.15;
     for(const t of tags){const x=a-t[0],y=b-t[1],h=Math.hypot(x,y)||1,m=fs*1.6;if(h<m){a+=x/h*(m-h);b+=y/h*(m-h)}}
     a=Math.max(fs*.8,Math.min(W-fs*.8,a));b=Math.max(fs,Math.min(W-fs*.8,b));g.font=`700 ${fs}px "Hiragino Sans","Noto Sans JP",sans-serif`;g.lineWidth=5;g.strokeStyle='rgba(255,255,255,.92)';g.strokeText(v,a,b);g.fillStyle='#3a2a22';g.fillText(v,a,b)}
   // 包丁が通る線
