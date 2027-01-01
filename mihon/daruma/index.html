@@ -58,5 +58,6 @@ addEventListener('message',async e=>{if(e.source!==fr.contentWindow)return;const
   const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='daruma2027.jpg';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),9000);$('m').textContent='保存しました（daruma2027.jpg）。'}});
 {const i=['1','2','3','4'].indexOf(location.hash.slice(1));go(i<0?LAST:i)}
 </script>
+<script src="../kiji.js" defer></script>
 </body>
 </html>

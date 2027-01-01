@@ -46,3 +46,4 @@ document.querySelectorAll('button').forEach(b=>b.onclick=async()=>{const s=b.nex
   const u=URL.createObjectURL(d),a=document.createElement('a');a.href=u;a.download=b.dataset.n;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5e3);s.textContent='保存しました（'+b.dataset.n+'）。'}
  catch(e){s.textContent='保存できませんでした。絵を長く押してください。'}});
 </script>
+<script src="../kiji.js" defer></script>

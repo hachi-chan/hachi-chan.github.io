@@ -79,3 +79,4 @@ $('s').oninput=ev=>set(+ev.target.value);$('a').onclick=()=>set(0);$('b').onclic
 $('p').onclick=()=>{on=!on;fuda()};const fuda=()=>{$('p').textContent=on?'一時停止':'動かす';$('p').setAttribute('aria-pressed',String(!on))};
 fuda();set(0);yomu();requestAnimationFrame(loop);
 </script>
+<script src="../kiji.js" defer></script>

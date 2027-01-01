@@ -108,3 +108,4 @@ const sawaru=e=>{const b=$('e').getBoundingClientRect();if(e.clientY<b.top+b.hei
 $('e').addEventListener('pointerdown',e=>{sawaru(e);if(te!=null)$('e').setPointerCapture(e.pointerId)});$('e').addEventListener('pointermove',e=>{if(te!=null&&e.buttons)sawaru(e)});$('e').addEventListener('pointerup',e=>{if(te!=null){t0=performance.now()-te*9000;te=null}});
 document.querySelectorAll('input').forEach(i=>i.oninput=keisan);keisan();requestAnimationFrame(loop);
 </script>
+<script src="../kiji.js" defer></script>
