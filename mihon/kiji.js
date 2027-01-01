@@ -20,6 +20,7 @@ const K={
  hiatari:['n8c48f1ee2244','内見の日当たりを、こぶしで測る話','2027-01-08T14:00','footer.w'],
  shugo:['n47dbfd420bab','端の人の顔が、太って写るわけ','2027-01-09T14:00','.w'],
  neji:['n95c6e6b56789','大河の主人公が持ち帰った、ネジの話','2027-01-10T13:00'],
+ ten:['n2fdffee6fd0e','点つなぎを作った話と、作る手順','2027-01-02T08:30'],
  mame:['n29607ce04ff8','豆まきの片づけを、楽にする話','2027-01-30T10:00','footer.w']
 };
 const n=location.pathname.replace(/index\.html$/,'').split('/').filter(Boolean).pop(),k=K[n];
