@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>子どもの絵を、点つなぎのプリントにする</title>
+<meta name="description" content="子どもがかいた絵の写真を指でなぞると、番号つきの点つなぎになります。A4で刷れます。写真はこの端末から外へ出ません。">
+<meta name="theme-color" content="#fff6df">
+<meta property="og:type" content="website">
+<meta property="og:title" content="子どもの絵を、点つなぎのプリントにする">
+<meta property="og:description" content="絵の写真を指でなぞると、番号つきの点つなぎになります。A4で刷れます。">
+<meta property="og:image" content="https://hachi-chan.github.io/mihon/ten/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://hachi-chan.github.io/mihon/ten/">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+*{box-sizing:border-box}
+html{background:#fff6df;color:#2c2621;-webkit-text-size-adjust:100%}
+body{margin:0;font:16px/1.65 "Hiragino Sans","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:14px 14px 36px;display:grid;gap:12px}
+h1{font-size:20px;line-height:1.4;margin:0;word-break:keep-all;overflow-wrap:anywhere}
+#waku{background:#fff;border-radius:10px;box-shadow:0 2px 14px rgba(120,80,10,.16);overflow:hidden}
+#cv{display:block;width:100%;height:auto;touch-action:none;cursor:crosshair}
+#dai{display:grid;gap:10px;align-content:start}
+button,.bt{font:inherit;font-weight:700;min-height:48px;border:1.5px solid #2c2621;border-radius:10px;background:#fff;color:#2c2621;cursor:pointer;padding:6px 8px;display:grid;place-items:center;text-align:center;line-height:1.35}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.omo{background:#d2451e;border-color:#d2451e;color:#fff}
+[aria-pressed=true]{background:#2c2621;color:#fff}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible,.bt:focus-within{outline:3px solid #1f6fc9;outline-offset:2px}
+.bt input{position:absolute;width:1px;height:1px;opacity:0}
+#msg{margin:0;font-weight:700;min-height:3.3em}
+.chi{margin:0;font-size:14px;color:#6a5d4d}
+details{background:#fff;border-radius:10px;padding:10px 12px}
+summary{font-weight:700;cursor:pointer;min-height:28px}
+textarea{width:100%;height:120px;font:15px/1.5 ui-monospace,monospace;border:1.5px solid #bba987;border-radius:8px;padding:8px;margin:8px 0;color:inherit;background:#fff}
+#suri{display:none}
+@media(min-width:820px){main{grid-template-columns:minmax(0,1fr) 340px;gap:12px 24px;padding-top:22px}h1{grid-column:1/-1;font-size:26px}#waku{max-width:600px;justify-self:center;width:100%}}
+@media print{@page{size:A4 portrait;margin:0}html,body{background:#fff}main{display:none}#suri{display:block;width:210mm;height:296mm;object-fit:contain}}
+</style>
+<main>
+<h1>子どもの絵を、<wbr>点つなぎのプリントにする</h1>
+<div id="waku"><canvas id="cv" width="1240" height="1754" role="img" aria-label="点つなぎの紙。押した所に点がつく"></canvas></div>
+<div id="dai">
+<p id="msg" role="status"></p>
+<label class="bt omo"><span>絵の写真をえらぶ</span><input type="file" id="fl" accept="image/*"></label>
+<div class="g3"><button type="button" id="modosu">1つもどす</button><button type="button" id="me">目をつける</button><button type="button" id="kesu">全部けす</button></div>
+<div class="g2"><button type="button" id="sen" aria-pressed="false">線をためす</button><button type="button" id="mihon">見本の恐竜</button></div>
+<div class="g2"><button type="button" id="suru" class="omo">A4で刷る</button><button type="button" id="hozon">画像で保存</button></div>
+<details id="ai"><summary>AIが書いた点の場所を貼る</summary>
+<textarea id="tx" aria-label="点の場所" placeholder="1: 20,35&#10;2: 24,48&#10;3: 31,60"></textarea>
+<button type="button" id="haru" style="width:100%">この点をならべる</button></details>
+<p class="chi">写真は、この端末の中だけで使います。どこにも送りません。刷る紙に、写真は出ません。</p>
+</div>
+</main>
+<img id="suri" alt="">
+<script>
+{const $=i=>document.getElementById(i),cv=$('cv'),cx=cv.getContext('2d'),W=1240,H=1754,X0=90,Y0=300,S=1060,YH=1290;
+// 点は紙の上の画素の場所で持つ。見本の恐竜は横100・縦100の目盛りで書いてある
+const REX=[[92,76],[93,70],[84,67],[77,64],[74,57],[80,54],[79,49],[72,50],[70,42],[67,34],[69,22],[76,17],[75,13],[62,13],[60,24],[53,33],[49,23],[54,17],[53,13],[40,13],[39,25],[38,36],[24,34],[8,40],[22,45],[36,52],[46,61],[55,70],[61,82],[72,88],[85,85]];
+let P=[],M=[],img=null,line=false,ashi=[];
+const kara=a=>a.map(([x,y])=>({x:X0+x/100*S,y:Y0+YH/2+S/2-y/100*S}));
+const kiroku=()=>{ashi.push(JSON.stringify([P,M]));if(ashi.length>300)ashi.shift()};
+function bango(c){ // 番号は、線と点と、ほかの番号から、いちばん遠い向きに置く
+ const oi=[];const fs=34;c.font='700 '+fs+'px "Hiragino Sans","Noto Sans JP",Meiryo,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#1b1b1b';
+ const d2=(px,py,a,b)=>{const vx=b.x-a.x,vy=b.y-a.y,l=vx*vx+vy*vy||1,t=Math.max(0,Math.min(1,((px-a.x)*vx+(py-a.y)*vy)/l));return Math.hypot(px-a.x-vx*t,py-a.y-vy*t)};
+ P.forEach((p,i)=>{let bst=null,bs=-1e9;const n=String(i+1),w=n.length*10;
+  for(let k=0;k<24;k++)for(const r of [36,46]){const a=k*Math.PI/12,x=p.x+Math.cos(a)*(r+w*.5),y=p.y+Math.sin(a)*r;if(x<30||x>W-30||y<Y0-30||y>Y0+YH+40)continue;
+   let m=60;for(const q of P)if(q!==p)m=Math.min(m,Math.hypot(q.x-x,q.y-y)-8);for(const q of oi)m=Math.min(m,Math.hypot((q[0]-x)*.8,q[1]-y)-8);for(let j=0;j<P.length-1;j++)m=Math.min(m,d2(x,y,P[j],P[j+1])*1.05);for(const q of M)m=Math.min(m,Math.hypot(q.x-x,q.y-y)-24);
+   m-=(r-36)*.15;if(m>bs){bs=m;bst=[x,y]}}
+  if(bst){oi.push(bst);c.fillText(n,...bst)}})}
+function kaku(c,suri){c.fillStyle='#fff';c.fillRect(0,0,W,H);
+ if(img&&!suri){const k=Math.min(S/img.width,YH/img.height),w=img.width*k,h=img.height*k;c.globalAlpha=.55;c.drawImage(img,X0+(S-w)/2,Y0+(YH-h)/2,w,h);c.globalAlpha=1}
+ c.fillStyle='#1b1b1b';c.textBaseline='middle';c.textAlign='left';c.font='800 62px "Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",Meiryo,sans-serif';c.fillText('なにが でてくるかな？',90,120);
+ c.font='600 34px "Hiragino Sans","Noto Sans JP",Meiryo,sans-serif';c.fillText('なまえ',90,222);c.strokeStyle='#1b1b1b';c.lineWidth=3;c.beginPath();c.moveTo(215,240);c.lineTo(700,240);c.stroke();
+ if(P.length)c.fillText('1 から '+P.length+' まで つないだら、1 に もどろう',90,1672);
+ if(line&&!suri&&P.length>1){c.strokeStyle='#d2451e';c.lineWidth=7;c.lineJoin=c.lineCap='round';c.beginPath();P.forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));if(P.length>2&&Math.hypot(P[0].x-P.at(-1).x,P[0].y-P.at(-1).y)<260){c.closePath()}c.stroke()}
+ for(const q of M){c.fillStyle='#1b1b1b';c.beginPath();c.arc(q.x,q.y,19,0,7);c.fill();c.fillStyle='#fff';c.beginPath();c.arc(q.x+6,q.y-7,6,0,7);c.fill()}
+ for(const p of P){c.fillStyle=suri?'#1b1b1b':'#d2451e';c.beginPath();c.arc(p.x,p.y,suri?8:11,0,7);c.fill()}
+ bango(c)}
+function miru(t){kaku(cx,0);$('modosu').disabled=!ashi.length;$('suru').disabled=$('hozon').disabled=P.length<3;$('sen').setAttribute('aria-pressed',line);if(t)$('msg').textContent=t}
+const koko=e=>{const r=cv.getBoundingClientRect();return{x:Math.max(20,Math.min(W-20,(e.clientX-r.left)*W/r.width)),y:Math.max(Y0-40,Math.min(Y0+YH+30,(e.clientY-r.top)*H/r.height)),k:W/r.width}};
+let tsu=null;
+cv.onpointerdown=e=>{e.preventDefault();cv.setPointerCapture(e.pointerId);const q=koko(e);let b=null,d=Math.max(26,13.5*q.k);for(const p of [...M,...P]){const l=Math.hypot(p.x-q.x,p.y-q.y);if(l<d){d=l;b=p}}
+ kiroku();if(b)tsu=b;else{tsu={x:q.x,y:q.y};P.push(tsu)}miru(b?'点をつかみました。動かして直せます。':P.length+'番まで置きました。りんかくにそって、つぎの角を押してください。')};
+cv.onpointermove=e=>{if(!tsu)return;const q=koko(e);tsu.x=q.x;tsu.y=q.y;miru()};
+cv.onpointerup=cv.onpointercancel=()=>{tsu=null};
+$('fl').onchange=e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f),i=new Image();i.onload=()=>{img=i;kiroku();P=[];M=[];line=false;miru('絵のりんかくを、角ごとに順番に押してください。点は20〜35個がちょうどいい数です。')};i.onerror=()=>miru('この写真は開けませんでした。JPEGかPNGの写真をえらんでください。');i.src=u;e.target.value=''};
+$('modosu').onclick=()=>{if(ashi.length)[P,M]=JSON.parse(ashi.pop());miru('1つもどしました。')};
+$('me').onclick=()=>{kiroku();const n=P.length||1,x=P.reduce((a,p)=>a+p.x,0)/n||W/2,y=P.reduce((a,p)=>a+p.y,0)/n||H/2;M.push({x:x+M.length*60,y});miru('まん中に目を置きました。指で、顔の所まで動かしてください。')};
+$('kesu').onclick=()=>{kiroku();P=[];M=[];miru('全部けしました。「1つもどす」で戻せます。')};
+$('sen').onclick=()=>{line=!line;miru(line?'赤い線は、つないだ時の形です。刷る紙には出ません。':'線をかくしました。')};
+const mihon=()=>{kiroku();img=null;P=kara(REX);M=kara([[80,79]]);line=false;miru('見本は、点が31個の恐竜です。絵の写真をえらぶと、自分の絵で作れます。')};$('mihon').onclick=mihon;
+$('haru').onclick=()=>{const a=[...$('tx').value.replace(/[０-９．]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).matchAll(/(?:^|\n)\s*[-*・]?\s*\(?\d+\s*(?:番)?\)?\s*[:：.．、)）→]\s*[（(]?\s*(?:x\s*[=＝:]\s*)?(-?\d+(?:\.\d+)?)\s*[,，、]\s*(?:y\s*[=＝:]\s*)?(-?\d+(?:\.\d+)?)/gi)].map(m=>[+m[1],+m[2]]);
+ if(a.length<3){miru('点の場所を読めませんでした。「1: 20,35」の形の行を、3つ以上貼ってください。');return}
+ kiroku();img=null;M=[];const q=a.map(([x,y])=>[Math.max(0,Math.min(100,x)),Math.max(0,Math.min(100,y))]);let g=0;const z=q.filter((p,i)=>{const o=q.findIndex(r=>Math.hypot(r[0]-p[0],r[1]-p[1])<1.5)<i;g+=o;return !o});P=kara(z);line=true;miru(z.length+'個の点をならべました。'+(g?'同じ場所の点'+g+'個は、はぶきました。':'')+'変な所は、点を指で動かして直せます。');cv.scrollIntoView({block:'nearest',behavior:'smooth'})};
+const e_=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;kaku(c.getContext('2d'),1);return c};
+$('suru').onclick=()=>{const s=$('suri');s.onload=()=>{s.onload=null;print()};s.src=e_().toDataURL('image/png')};
+$('hozon').onclick=()=>e_().toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='tentsunagi.png';a.click();miru('画像で保存しました。コンビニのコピー機でも刷れます。')},'image/png');
+mihon();ashi=[];miru()}
+</script>
+<script src="../kiji.js"></script>
+</html>
